@@ -1,0 +1,54 @@
+ShutterHawk 0.7.0 self-test
+INFO window 1044×788, content 1440×900, screen 1024×768
+PASS Dates from file names (23 ms)
+PASS Empty library (173 ms)
+PASS Make sample photos (1183 ms)
+INFO exposure 1/500 · f/1.7 · ISO 50; focal 6.9; lens ; location 36.2398° N, 121.8155° W
+PASS Read photo details (55 ms)
+PASS Add folder and scan (280 ms)
+PASS Timeline groups by day, month and year (965 ms)
+PASS Thumbnails (128 ms)
+PASS Select and details (672 ms)
+PASS Search (1050 ms)
+PASS Favorites (900 ms)
+PASS Tags and captions (300 ms)
+PASS Albums (1344 ms)
+PASS Rotate (69 ms)
+PASS Trash, restore and empty (2253 ms)
+PASS Library is saved (11 ms)
+PASS Rescan notices new, changed and deleted files (280 ms)
+INFO video: 160×120, length 0:03, date from name
+INFO video still made by Windows: no (not available on this machine)
+INFO video playback on the build machine: plays
+PASS Videos have their own section (2963 ms)
+INFO Windows Hello available on the build machine: False
+PASS Locked album: set up, add, lock and unlock (2711 ms)
+PASS Locked album: tampering is detected (20 ms)
+PASS Locked album: restore and delete (113 ms)
+PASS Locked album: move to a cloud folder and open it on another PC (571 ms)
+PASS Locked album 0.4.0: details, search, an album with its own PIN, wrong guesses (842 ms)
+PASS Locked album 0.4.0: opens an album the phone format describes, and makes one it can check (717 ms)
+PASS Places and On this day (2304 ms)
+PASS Shutterbox's folders move to ShutterHawk's (2 ms)
+INFO astronaut.jpg face 0: cosine with the reference 1.000
+INFO astronaut.jpg: crock pot 0.13, bobsled 0.11, jersey 0.11, stethoscope 0.08, drum 0.06
+INFO astronaut2.jpg face 0: cosine with the reference 1.000
+INFO astronaut2.jpg: stethoscope 0.10, crock pot 0.07
+INFO cameraman.jpg face 0: cosine with the reference 1.000
+INFO cameraman.jpg: tripod 0.99
+INFO cat.jpg: egyptian cat 0.66, tiger cat 0.18, tabby 0.16
+INFO coffee.jpg: espresso 0.99
+INFO same person 0.941, different people 0.197
+PASS People and things (on this PC) (3392 ms)
+PASS Selecting lots of photos is easy (591 ms)
+PASS Locked album: albums inside it (389 ms)
+PASS Copy to Locked and Move to Locked (510 ms)
+PASS Import from a camera card (508 ms)
+PASS Viewer (1510 ms)
+PASS Slideshow of an album (293 ms)
+PASS Settings page (638 ms)
+PASS Light theme (701 ms)
+PASS Remove folder (586 ms)
+INFO last picture error: broken.jpg: InvalidOperationException: NotSupportedException: No imaging component suitable to complete this operation was found. / NotSupportedException: No imaging component suitable to complete this operation was found.
+
+35 passed, 0 failed
