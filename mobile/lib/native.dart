@@ -3,20 +3,20 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-/// A file another app shared to "Lock with Shutterbox" (copied into Shutterbox's cache).
+/// A file another app shared to "Lock with ShutterHawk" (copied into ShutterHawk's cache).
 class SharedFile {
   SharedFile(this.path, this.name, this.mime);
   final String path, name, mime;
   File get file => File(path);
 }
 
-/// Shutterbox's own bits of Android (MainActivity, written by tool/patch_native.py).
+/// ShutterHawk's own bits of Android (MainActivity, written by tool/patch_native.py).
 class Native {
-  static const _channel = MethodChannel('shutterbox/native');
+  static const _channel = MethodChannel('shutterhawk/native');
   static final _shared = StreamController<void>.broadcast();
   static bool _listening = false;
 
-  /// Fires when something is shared to Shutterbox while it's open.
+  /// Fires when something is shared to ShutterHawk while it's open.
   static Stream<void> get sharedArrived {
     if (!_listening) {
       _listening = true;
@@ -38,7 +38,7 @@ class Native {
     } catch (_) {}
   }
 
-  /// What was shared to Shutterbox since the last call.
+  /// What was shared to ShutterHawk since the last call.
   static Future<List<SharedFile>> takeShared() async {
     try {
       final list = await _channel.invokeListMethod<Map<dynamic, dynamic>>('takeShared') ?? const [];

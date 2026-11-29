@@ -144,7 +144,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SwitchListTile(
             secondary: const Icon(Icons.face_outlined),
             title: const Text('Find people and things in my photos'),
-            subtitle: const Text('Faces are grouped in People and you can search for what\'s in a photo ("dog", "beach"). It all happens on your phone while Shutterbox is open; nothing is uploaded. Locked album items are never looked at.'),
+            subtitle: const Text('Faces are grouped in People and you can search for what\'s in a photo ("dog", "beach"). It all happens on your phone while ShutterHawk is open; nothing is uploaded. Locked album items are never looked at.'),
             value: s.findPeople,
             onChanged: (v) => s.update((x) => x.findPeople = v),
           ),
@@ -158,7 +158,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ? 'Looked through ${app.analyzer!.done} of ${app.analyzer!.total} photos so far · ${app.people!.faces.length} faces'
                     : 'Looked through ${app.people!.photos.length} photos · ${app.people!.faces.length} faces'),
                 onTap: () async {
-                  if (!await confirm(context, 'Forget all people?', 'Every face and person goes, including the names you gave them. Shutterbox looks through your photos again and groups faces from scratch. Your photos aren\'t touched.', action: 'Forget', danger: true)) return;
+                  if (!await confirm(context, 'Forget all people?', 'Every face and person goes, including the names you gave them. ShutterHawk looks through your photos again and groups faces from scratch. Your photos aren\'t touched.', action: 'Forget', danger: true)) return;
                   app.people!.forgetPeople();
                   await app.people!.save();
                   app.analyzer?.poke();
@@ -170,7 +170,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SectionTitle('About'),
           ListTile(
             leading: const Icon(Icons.info_outline),
-            title: Text('Shutterbox $appVersion for Android'),
+            title: Text('ShutterHawk $appVersion for Android'),
             subtitle: const Text('© 2026 Bytehawk Studio. Your photos stay on your phone.'),
             onTap: () => launchUrl(Uri.parse('https://github.com/${Updater.repo}'), mode: LaunchMode.externalApplication),
           ),
@@ -195,7 +195,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ListTile(
           leading: const Icon(Icons.folder_open_outlined),
           title: const Text('Open a Locked album from a PC or another phone'),
-          subtitle: const Text('Choose its "Shutterbox Locked album" folder'),
+          subtitle: const Text('Choose its "ShutterHawk Locked album" folder'),
           onTap: () => LockedActions.openOther(context),
         ),
       ];
@@ -245,7 +245,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ListTile(
         leading: const Icon(Icons.timer_outlined),
         title: const Text('Lock automatically'),
-        subtitle: Text(info.autoLockMinutes == 0 ? 'Only when I lock it or close Shutterbox' : 'After ${info.autoLockMinutes} ${info.autoLockMinutes == 1 ? 'minute' : 'minutes'} without use'),
+        subtitle: Text(info.autoLockMinutes == 0 ? 'Only when I lock it or close ShutterHawk' : 'After ${info.autoLockMinutes} ${info.autoLockMinutes == 1 ? 'minute' : 'minutes'} without use'),
         trailing: DropdownButton<int>(
           value: const [0, 1, 5, 15, 30].contains(info.autoLockMinutes) ? info.autoLockMinutes : 5,
           underline: const SizedBox(),
@@ -268,7 +268,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       SwitchListTile(
         secondary: const Icon(Icons.exit_to_app),
-        title: const Text('Lock as soon as I leave Shutterbox'),
+        title: const Text('Lock as soon as I leave ShutterHawk'),
         subtitle: const Text('When you switch apps or the screen turns off'),
         value: app.settings.lockOnLeave,
         onChanged: (v) => app.settings.update((x) => x.lockOnLeave = v),
@@ -364,7 +364,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ListTile(
         leading: const Icon(Icons.folder_open_outlined),
         title: const Text('Use a Locked album from a PC or another phone'),
-        subtitle: const Text('Choose its "Shutterbox Locked album" folder'),
+        subtitle: const Text('Choose its "ShutterHawk Locked album" folder'),
         onTap: () => LockedActions.openOther(context),
       ),
       if (vault.folder != app.defaultLockedFolder && Vault.isVaultFolder(app.defaultLockedFolder))
@@ -433,11 +433,11 @@ class _UpdatesCard extends StatelessWidget {
     } else if (updater.progress != null) {
       status = 'Downloading ${u?.version}… ${(updater.progress! * 100).round()}%';
     } else if (u != null) {
-      status = 'Shutterbox ${u.version} is available${u.size > 0 ? ' (${formatSize(u.size)})' : ''}';
+      status = 'ShutterHawk ${u.version} is available${u.size > 0 ? ' (${formatSize(u.size)})' : ''}';
     } else if (updater.problem != null) {
       status = updater.problem!;
     } else {
-      status = last == null ? 'Shutterbox $appVersion' : 'You have the latest version ($appVersion). Checked ${formatDateTime(last.toLocal())}.';
+      status = last == null ? 'ShutterHawk $appVersion' : 'You have the latest version ($appVersion). Checked ${formatDateTime(last.toLocal())}.';
     }
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -479,7 +479,7 @@ class _UpdatesCard extends StatelessWidget {
             ),
           ]),
           const SizedBox(height: 4),
-          Text('Updates come straight from Shutterbox\'s GitHub releases. Android asks you to confirm the install.', style: TextStyle(color: p.text3, fontSize: 12.5)),
+          Text('Updates come straight from ShutterHawk\'s GitHub releases. Android asks you to confirm the install.', style: TextStyle(color: p.text3, fontSize: 12.5)),
         ]),
       ),
     );
@@ -545,7 +545,7 @@ class _ChangeSecretDialogState extends State<_ChangeSecretDialog> {
       );
 }
 
-/// Which of the phone's folders Shutterbox shows.
+/// Which of the phone's folders ShutterHawk shows.
 class LibraryFoldersScreen extends StatefulWidget {
   const LibraryFoldersScreen({super.key});
 
@@ -590,7 +590,7 @@ class _LibraryFoldersScreenState extends State<LibraryFoldersScreen> {
             : ListView(children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text('Shutterbox shows the photos and videos in these folders. Unchecking one only hides it here; nothing is deleted.', style: TextStyle(color: p.text2)),
+                  child: Text('ShutterHawk shows the photos and videos in these folders. Unchecking one only hides it here; nothing is deleted.', style: TextStyle(color: p.text2)),
                 ),
                 SwitchListTile(
                   title: const Text('All folders'),

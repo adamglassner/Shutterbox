@@ -35,10 +35,10 @@ class AppState {
 
   bool _expectingReturn = false;
 
-  /// Shutterbox is about to open another app's screen (share sheet, file picker, camera): coming back isn't "leaving".
+  /// ShutterHawk is about to open another app's screen (share sheet, file picker, camera): coming back isn't "leaving".
   void expectReturn() => _expectingReturn = true;
 
-  /// Android says Shutterbox went to the background.
+  /// Android says ShutterHawk went to the background.
   void left() {
     analyzer?.pause();
     if (_expectingReturn) return;
@@ -256,7 +256,7 @@ Future<void> copyText(BuildContext context, String text, String what) async {
 String friendlyPath(String path) {
   const root = '/storage/emulated/0';
   if (path.startsWith(root)) return 'Phone storage${path.substring(root.length)}';
-  if (path.contains('/data/') && path.contains('com.bytehawkstudio')) return 'Shutterbox\'s private storage';
+  if (path.contains('/data/') && path.contains('com.bytehawkstudio')) return 'ShutterHawk\'s private storage';
   return path;
 }
 

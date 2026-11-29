@@ -94,7 +94,7 @@ void main() {
     });
   });
 
-  group('a Locked album made by Shutterbox for Windows', () {
+  group('a Locked album made by ShutterHawk for Windows', () {
     late Directory dir;
     late Map<String, dynamic> expected;
     setUp(() {

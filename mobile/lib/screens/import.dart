@@ -10,7 +10,7 @@ import '../models.dart';
 import '../theme.dart';
 
 /// Import from a camera card, a USB drive, a phone or any folder: copies into date folders
-/// (DCIM/Shutterbox/2026/2026-10-14), skips what you already have, and can clear the card afterwards.
+/// (DCIM/ShutterHawk/2026/2026-10-14), skips what you already have, and can clear the card afterwards.
 class ImportScreen extends StatefulWidget {
   const ImportScreen({super.key});
 
@@ -36,7 +36,7 @@ class _ImportScreenState extends State<ImportScreen> {
   }
 
   Future<void> _pickFolder() async {
-    if (!await FilesAccess.ensure(context, 'To import a whole folder (a camera card, a USB drive, a folder from your computer), Shutterbox needs to read it.')) return;
+    if (!await FilesAccess.ensure(context, 'To import a whole folder (a camera card, a USB drive, a folder from your computer), ShutterHawk needs to read it.')) return;
     AppScope.read(context).expectReturn();
     final dir = await FilePicker.platform.getDirectoryPath(dialogTitle: 'Choose the folder to import');
     if (dir == null || !mounted) return;
@@ -105,7 +105,7 @@ class _ImportScreenState extends State<ImportScreen> {
           } else {
             final d = await _dateOf(f);
             String two(int n) => n.toString().padLeft(2, '0');
-            final folder = 'DCIM/Shutterbox/${d.year}/${d.year}-${two(d.month)}-${two(d.day)}';
+            final folder = 'DCIM/ShutterHawk/${d.year}/${d.year}-${two(d.month)}-${two(d.day)}';
             if (!await app.source.addToGallery(f, name, folder, taken: d)) throw const FileSystemException('Android didn\'t accept it');
             added++;
           }
@@ -140,7 +140,7 @@ class _ImportScreenState extends State<ImportScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Import')),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
-        Text('Shutterbox copies photos and videos into date folders (DCIM/Shutterbox/2026/2026-10-14) and skips the ones you already have.',
+        Text('ShutterHawk copies photos and videos into date folders (DCIM/ShutterHawk/2026/2026-10-14) and skips the ones you already have.',
             style: TextStyle(color: p.text2, height: 1.4)),
         const SizedBox(height: 18),
         _Option(

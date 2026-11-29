@@ -422,7 +422,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   ? Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                       child: Row(children: [
-                        Expanded(child: Text('Shutterbox thinks these are the same person.', style: TextStyle(color: p.text2))),
+                        Expanded(child: Text('ShutterHawk thinks these are the same person.', style: TextStyle(color: p.text2))),
                         FilledButton(
                             onPressed: () async {
                               final kept = await renamePerson(context, _personId!);
@@ -462,7 +462,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                                         await people.save();
                                         _sel.clear();
                                         if (context.mounted) {
-                                          toast(context, list.length == 1 ? 'Taken out. Shutterbox won\'t put that face with them again.' : 'Took ${list.length} photos out. Shutterbox won\'t put those faces with them again.');
+                                          toast(context, list.length == 1 ? 'Taken out. ShutterHawk won\'t put that face with them again.' : 'Took ${list.length} photos out. ShutterHawk won\'t put those faces with them again.');
                                         }
                                       }
                                     : null,

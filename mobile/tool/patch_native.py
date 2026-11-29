@@ -22,7 +22,7 @@ def write(p, s):
 def android():
     m = "android/app/src/main/AndroidManifest.xml"
     s = read(m)
-    s = s.replace('android:label="shutterbox"', 'android:label="Shutterbox"')
+    s = s.replace('android:label="shutterbox"', 'android:label="ShutterHawk"')
     perms = [
         '<uses-permission android:name="android.permission.INTERNET"/>',  # updates from GitHub
         '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>',  # installing those updates
@@ -69,10 +69,10 @@ def android():
 -keepattributes SourceFile,LineNumberTable
 """)
 
-    # "Lock with Shutterbox" in Android's share menu
+    # "Lock with ShutterHawk" in Android's share menu
     s = read(m)
     if "android.intent.action.SEND" not in s:
-        share = '''<intent-filter android:label="Lock with Shutterbox">
+        share = '''<intent-filter android:label="Lock with ShutterHawk">
                 <action android:name="android.intent.action.SEND"/>
                 <action android:name="android.intent.action.SEND_MULTIPLE"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -85,7 +85,7 @@ def android():
         write(m, s)
 
     # MainActivity: a FragmentActivity (local_auth's fingerprint prompt needs one), keeping the Locked album out of
-    # screenshots (FLAG_SECURE), and handing over what's shared to Shutterbox
+    # screenshots (FLAG_SECURE), and handing over what's shared to ShutterHawk
     for p in glob.glob("android/app/src/main/kotlin/**/MainActivity.kt", recursive=True):
         pkg = re.search(r"^package\s+([\w.]+)", read(p), re.M).group(1)
         write(p, MAIN_ACTIVITY.replace("PACKAGE", pkg))
@@ -116,7 +116,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shutterbox/native")
+        val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shutterhawk/native")
         channel = ch
         ch.setMethodCallHandler { call, result ->
             when (call.method) {
@@ -137,7 +137,7 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         // People and "search by what's in the photo": runs ONNX models off the UI thread
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shutterbox/vision").setMethodCallHandler { call, result ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shutterhawk/vision").setMethodCallHandler { call, result ->
             when (call.method) {
                 "run" -> {
                     val model = call.argument<String>("model")!!

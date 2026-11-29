@@ -9,7 +9,7 @@ const accents = <(String, Color, Color)>[
   ('Iris', Color(0xFF6D4AD6), Color(0xFFB3A1FA)),
 ];
 
-/// Shutterbox's own colours (the darkroom look), next to Material's.
+/// ShutterHawk's own colours (the darkroom look), next to Material's.
 @immutable
 class Palette extends ThemeExtension<Palette> {
   const Palette({

@@ -74,7 +74,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
               icon: Icons.place_outlined,
               title: 'No places yet',
               body: 'Photos with a location (most phone cameras add one when location is on) show up on a map here. '
-                  'Shutterbox reads locations in the background, so give it a moment after it first starts.',
+                  'ShutterHawk reads locations in the background, so give it a moment after it first starts.',
             ),
           );
         }

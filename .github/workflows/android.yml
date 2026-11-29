@@ -1,6 +1,6 @@
 name: Android
 
-# Shutterbox for Android (Flutter, in mobile/).
+# ShutterHawk for Android (Flutter, in mobile/).
 # - Every push that touches mobile/ and manual runs: analyze, test (including the Locked album's compatibility with
 #   the Windows app), render screenshots, build and sign the APK, and start it on an emulator.
 # - Push to main with a pubspec version that has no android-v<version> release yet: publish that release with the APK.
@@ -46,7 +46,7 @@ jobs:
           if [ "$GITHUB_REF" = "refs/heads/main" ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ] && ! git rev-parse -q --verify "refs/tags/android-v$v" >/dev/null; then release=true; fi
           echo "release=$release" >> "$GITHUB_OUTPUT"
           grep -q "^## $v" CHANGELOG.md || { echo "::error::mobile/CHANGELOG.md has no '## $v' section"; exit 1; }
-          echo "Shutterbox for Android $v (release: $release)"
+          echo "ShutterHawk for Android $v (release: $release)"
           flutter --version
 
       - name: Create the Android project files
@@ -98,7 +98,7 @@ jobs:
       # The key comes from the ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD secrets when they're set, or else from
       # the private draft release "android-signing-key" (drafts are only visible to people who can push to this repo).
       # The first run makes that key and saves it there.
-      - name: Sign with the Shutterbox key
+      - name: Sign with the ShutterHawk key
         id: sign
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -107,7 +107,7 @@ jobs:
         run: |
           set -e
           apk=build/app/outputs/flutter-apk/app-release.apk
-          out=build/Shutterbox-Android-${{ steps.ver.outputs.version }}.apk
+          out=build/ShutterHawk-Android-${{ steps.ver.outputs.version }}.apk
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           keys="$RUNNER_TEMP/keys"
           mkdir -p "$keys"
@@ -125,14 +125,14 @@ jobs:
               KEYSTORE_PASSWORD=$(cat "$keys/password.txt")
               echo "Using the key in the private draft release"
             elif [ "${{ github.event_name }}" != "pull_request" ]; then
-              echo "Making Shutterbox's Android signing key"
+              echo "Making ShutterHawk's Android signing key"
               KEYSTORE_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')
               keytool -genkeypair -keystore "$ks" -storetype PKCS12 -alias shutterbox -keyalg RSA -keysize 4096 -validity 12000 \
                 -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -dname "CN=Bytehawk Studio, O=Bytehawk Studio, C=US"
               base64 -w0 "$ks" > "$keys/shutterbox.jks.b64"
               printf '%s' "$KEYSTORE_PASSWORD" > "$keys/password.txt"
               gh release create android-signing-key --repo "$repo" --draft --prerelease --title android-signing-key \
-                --notes "Private: the key that signs Shutterbox for Android, so each update installs over the last one. CI reads it from here. Draft releases are only visible to people who can push to this repo. Don't publish this release or share its files." \
+                --notes "Private: the key that signs ShutterHawk for Android, so each update installs over the last one. CI reads it from here. Draft releases are only visible to people who can push to this repo. Don't publish this release or share its files." \
                 "$keys/shutterbox.jks.b64" "$keys/password.txt"
             fi
           fi
@@ -166,7 +166,7 @@ jobs:
           script: |
             adb wait-for-device
             adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
-            adb install -r build/Shutterbox-Android-${{ steps.ver.outputs.version }}.apk
+            adb install -r build/ShutterHawk-Android-${{ steps.ver.outputs.version }}.apk
             adb shell pm grant com.bytehawkstudio.shutterbox android.permission.READ_MEDIA_IMAGES || true
             adb shell pm grant com.bytehawkstudio.shutterbox android.permission.READ_MEDIA_VIDEO || true
             adb shell mkdir -p /sdcard/DCIM/Camera
@@ -180,8 +180,8 @@ jobs:
             adb logcat -d | grep -E " E (flutter|MethodChannel|AndroidRuntime)" | head -60 || true
             adb logcat -d -b crash > "$RUNNER_TEMP/crash.txt" || true
             cat "$RUNNER_TEMP/crash.txt"
-            if grep -q "com.bytehawkstudio.shutterbox" "$RUNNER_TEMP/crash.txt"; then echo "::error::Shutterbox crashed on launch" && exit 1; fi
-            if adb shell pidof com.bytehawkstudio.shutterbox; then echo "Shutterbox started and is running"; else adb logcat -d | grep -iE "shutterbox|flutter|ActivityManager" | tail -80; echo "::error::Shutterbox isn't running 30 seconds after launch" && exit 1; fi
+            if grep -q "com.bytehawkstudio.shutterbox" "$RUNNER_TEMP/crash.txt"; then echo "::error::ShutterHawk crashed on launch" && exit 1; fi
+            if adb shell pidof com.bytehawkstudio.shutterbox; then echo "ShutterHawk started and is running"; else adb logcat -d | grep -iE "shutterbox|flutter|ActivityManager" | tail -80; echo "::error::ShutterHawk isn't running 30 seconds after launch" && exit 1; fi
             adb logcat -d | grep -iE "flutter" | tail -40 || true
             # People and things: the release build runs the models on tests/vision and must find what the reference finds
             adb shell mkdir -p /sdcard/Download/sb-vision
@@ -208,9 +208,9 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Shutterbox-Android-${{ steps.ver.outputs.version }}
+          name: ShutterHawk-Android-${{ steps.ver.outputs.version }}
           path: |
-            mobile/build/Shutterbox-Android-*.apk
+            mobile/build/ShutterHawk-Android-*.apk
             ${{ runner.temp }}/emulator.png
 
       - name: Publish the Android release
@@ -220,9 +220,9 @@ jobs:
         run: |
           v=${{ steps.ver.outputs.version }}
           notes=$(awk -v v="## $v" '$0 ~ "^"v {f=1; next} /^## / && f {exit} f' CHANGELOG.md)
-          gh release create "android-v$v" "build/Shutterbox-Android-$v.apk" \
+          gh release create "android-v$v" "build/ShutterHawk-Android-$v.apk" \
             --target "$GITHUB_SHA" --latest=false \
-            --title "Shutterbox for Android $v" \
-            --notes "Shutterbox for Android $v. Download **Shutterbox-Android-$v.apk** on your phone and open it to install (allow installs from your browser or Files app when Android asks). Later updates install from Settings → Updates.
+            --title "ShutterHawk for Android $v" \
+            --notes "ShutterHawk for Android $v. Download **ShutterHawk-Android-$v.apk** on your phone and open it to install (allow installs from your browser or Files app when Android asks). Later updates install from Settings → Updates.
 
           $notes"

@@ -158,10 +158,10 @@ void main() {
     });
 
     final releases = [
-      {'tag_name': 'v0.9.0', 'assets': [{'name': 'Shutterbox-0.9.0-Setup.exe', 'browser_download_url': 'x'}]},
-      {'tag_name': 'android-v0.4.0', 'html_url': 'page', 'body': 'Notes', 'assets': [{'name': 'Shutterbox-Android-0.4.0.apk', 'browser_download_url': 'https://example/0.4.0.apk', 'size': 1234}]},
-      {'tag_name': 'android-v0.5.0', 'prerelease': true, 'assets': [{'name': 'Shutterbox-Android-0.5.0.apk', 'browser_download_url': 'y'}]},
-      {'tag_name': 'android-v0.3.5', 'assets': [{'name': 'Shutterbox-Android-0.3.5.apk', 'browser_download_url': 'z'}]},
+      {'tag_name': 'v0.9.0', 'assets': [{'name': 'ShutterHawk-0.9.0-Setup.exe', 'browser_download_url': 'x'}]},
+      {'tag_name': 'android-v0.4.0', 'html_url': 'page', 'body': 'Notes', 'assets': [{'name': 'ShutterHawk-Android-0.4.0.apk', 'browser_download_url': 'https://example/0.4.0.apk', 'size': 1234}]},
+      {'tag_name': 'android-v0.5.0', 'prerelease': true, 'assets': [{'name': 'ShutterHawk-Android-0.5.0.apk', 'browser_download_url': 'y'}]},
+      {'tag_name': 'android-v0.3.5', 'assets': [{'name': 'ShutterHawk-Android-0.3.5.apk', 'browser_download_url': 'z'}]},
       {'tag_name': 'android-v0.6.0', 'assets': []},
     ];
 

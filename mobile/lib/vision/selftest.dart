@@ -65,10 +65,10 @@ Future<void> visionSelfTest(String dir) async {
   say(fails == 0 ? 'DONE all passed' : 'DONE $fails failed');
 }
 
-/// Extras Android started Shutterbox with (only the self-test uses any).
+/// Extras Android started ShutterHawk with (only the self-test uses any).
 Future<Map<String, String>> launchArgs() async {
   try {
-    final m = await const MethodChannel('shutterbox/vision').invokeMapMethod<String, String>('launchArgs');
+    final m = await const MethodChannel('shutterhawk/vision').invokeMapMethod<String, String>('launchArgs');
     return m ?? const {};
   } catch (_) {
     return const {};

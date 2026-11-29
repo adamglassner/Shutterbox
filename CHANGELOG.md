@@ -1,10 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- **Shutterbox is now ShutterHawk**, to match the other Bytehawk Studio apps. Same app, same features: your library, albums, tags, People and Locked album come along on their own (the first time it starts, ShutterHawk moves %APPDATA%\Shutterbox to %APPDATA%\ShutterHawk). The program is now ShutterHawk.exe and the right-click entry in File Explorer is "Lock with ShutterHawk". Locked album folders called "Shutterbox Locked album" still open, and Windows Hello keeps working.
+
 ## 0.6.0
 
-- **People:** Shutterbox finds the faces in your photos and groups them by who they are. Give someone a name once and type it in search to find them anywhere. If a photo isn't them, select it and choose **Not them**; **Same person as** puts two together.
+- **People:** ShutterHawk finds the faces in your photos and groups them by who they are. Give someone a name once and type it in search to find them anywhere. If a photo isn't them, select it and choose **Not them**; **Same person as** puts two together.
 - **Search by what's in the photo:** search for "dog", "beach", "cake" or "car" (about 1,000 kinds of things). The People page suggests what it found under **Things**.
-- It all happens on your PC with small built-in models (YuNet, SFace and MobileNetV2 from OpenCV Zoo); nothing is uploaded, and Locked album items are never looked at. Shutterbox looks through your library in the background at low priority; turn it off in **Settings → People and things**.
+- It all happens on your PC with small built-in models (YuNet, SFace and MobileNetV2 from OpenCV Zoo); nothing is uploaded, and Locked album items are never looked at. ShutterHawk looks through your library in the background at low priority; turn it off in **Settings → People and things**.
 
 ## 0.5.0
 
@@ -15,13 +19,13 @@
 
 Locked album:
 
-- **Works on a PC and a phone at once through a cloud folder.** Each item's details now have their own encrypted file, so changes made on different devices merge instead of overwriting each other (sync apps' conflict copies are sorted out too). It's the same format as Shutterbox for Android. Albums from 0.3.0 open as before, and 0.3.0 can still read what's added.
+- **Works on a PC and a phone at once through a cloud folder.** Each item's details now have their own encrypted file, so changes made on different devices merge instead of overwriting each other (sync apps' conflict copies are sorted out too). It's the same format as ShutterHawk for Android. Albums from 0.3.0 open as before, and 0.3.0 can still read what's added.
 - **Kept out of screenshots, recordings and screen sharing** while it's unlocked (on by default).
-- **Lock it when you leave:** when Shutterbox is minimized, you switch to another app or Windows locks (optional). **Ctrl+Alt+L** anywhere locks it and hides Shutterbox.
+- **Lock it when you leave:** when ShutterHawk is minimized, you switch to another app or Windows locks (optional). **Ctrl+Alt+L** anywhere locks it and hides ShutterHawk.
 - **Hide Locked in the sidebar:** open it with Ctrl+Shift+L, or by typing your PIN or password in search and pressing Enter.
-- **Lock with Shutterbox** when you right-click photos and videos in File Explorer (Windows 11: Show more options).
+- **Lock with ShutterHawk** when you right-click photos and videos in File Explorer (Windows 11: Show more options).
 - **Share for a moment:** Copy or Open with… makes temporary decrypted copies, deleted when it locks.
-- **Wrong guesses:** after 5 wrong guesses in a row Shutterbox makes you wait, longer each time; every wrong guess on any device is logged, and you're told about them when you unlock. Optionally, the camera **photographs wrong guesses**, encrypted so only you can see them.
+- **Wrong guesses:** after 5 wrong guesses in a row ShutterHawk makes you wait, longer each time; every wrong guess on any device is logged, and you're told about them when you unlock. Optionally, the camera **photographs wrong guesses**, encrypted so only you can see them.
 - **Albums with their own PIN or password**, re-encrypted with their own key.
 - **Captions, tags, favorites and search** for Locked album items, all encrypted.
 - **Check the album** (every file decrypts) and **get a new recovery key** in Settings.
@@ -38,25 +42,25 @@ Locked album:
 
 ## 0.2.0 (2026-11-22)
 
-- **Videos.** Shutterbox now finds the videos in your folders (MP4, MOV, M4V, WMV, AVI, MKV, WebM, 3GP, MTS and more) and keeps them in their own **Videos** section, so the Photos timeline stays photos only. Video tiles show their length, and the viewer plays them with play/pause, a seek bar and mute. Importing from a camera or phone brings its videos along too. Slideshows skip videos.
-- **Locked album.** Copy photos and videos into an encrypted album that can only be opened in Shutterbox. Unlock it with a **PIN**, a **password** or **Windows Hello** (fingerprint, face or Windows PIN), the same way WillowWallet does. A recovery key, shown once when you set it up, gets you in if you forget your PIN or password.
-  - Everything is encrypted with AES-256-GCM, in 1 MB pieces so long videos are fine, and names, dates and thumbnails are encrypted too. Nothing in the album can be opened outside Shutterbox.
-  - Choose **Lock** on any selection, drag photos onto **Locked** in the sidebar, or use **Add files**. Your originals stay where they are; Shutterbox offers to move them to the Recycle Bin afterwards.
-  - It locks itself after a few minutes without use (you choose how long), when you click Lock now, and when you close Shutterbox.
+- **Videos.** ShutterHawk now finds the videos in your folders (MP4, MOV, M4V, WMV, AVI, MKV, WebM, 3GP, MTS and more) and keeps them in their own **Videos** section, so the Photos timeline stays photos only. Video tiles show their length, and the viewer plays them with play/pause, a seek bar and mute. Importing from a camera or phone brings its videos along too. Slideshows skip videos.
+- **Locked album.** Copy photos and videos into an encrypted album that can only be opened in ShutterHawk. Unlock it with a **PIN**, a **password** or **Windows Hello** (fingerprint, face or Windows PIN), the same way WillowWallet does. A recovery key, shown once when you set it up, gets you in if you forget your PIN or password.
+  - Everything is encrypted with AES-256-GCM, in 1 MB pieces so long videos are fine, and names, dates and thumbnails are encrypted too. Nothing in the album can be opened outside ShutterHawk.
+  - Choose **Lock** on any selection, drag photos onto **Locked** in the sidebar, or use **Add files**. Your originals stay where they are; ShutterHawk offers to move them to the Recycle Bin afterwards.
+  - It locks itself after a few minutes without use (you choose how long), when you click Lock now, and when you close ShutterHawk.
   - **Restore** decrypts items back to a folder; **Delete** removes them from the album for good.
   - **Take it with you.** The album is one folder. Move it into OneDrive, Dropbox, Google Drive or onto a USB drive from Settings, and on another PC choose "Use a Locked album from another PC" and unlock it with your PIN, password or recovery key.
 - The details panel shows a video's length.
 
 ## 0.1.0 (2026-11-12)
 
-First release of Shutterbox, a photo organizer for Windows 10 and 11. Everything stays on your PC; the Shutterbox Server comes in a later version.
+First release of ShutterHawk, a photo organizer for Windows 10 and 11. Everything stays on your PC; the ShutterHawk Server comes in a later version.
 
-- **Your folders, your files.** Point Shutterbox at the folders where your pictures already are (your Pictures folder, an external drive…). It finds every photo in them and their subfolders, and notices new, changed and deleted photos while it's open. Your files are never moved or changed.
+- **Your folders, your files.** Point ShutterHawk at the folders where your pictures already are (your Pictures folder, an external drive…). It finds every photo in them and their subfolders, and notices new, changed and deleted photos while it's open. Your files are never moved or changed.
 - **Timeline.** All your photos, newest first, grouped by day, month or year. Each day shows the folder it came from. Small, medium or large thumbnails.
 - **Details panel.** Date taken, camera, lens, exposure, size, GPS location (with a map link) and folder. Add a caption and tags.
 - **Search** by file name, folder, tag, caption, camera, album, month or year.
 - **Favorites, albums and Trash.** Mark favorites with F. Make albums and drag photos onto them in the sidebar. Deleted photos wait in Trash; emptying it moves the files to the Windows Recycle Bin.
 - **Viewer and slideshow.** Full-window viewer with zoom and pan, next and previous, rotate, favorite, and a slideshow with crossfades.
-- **Import** from a camera card, phone or folder. Shutterbox copies the photos into date folders and skips the ones you already have.
+- **Import** from a camera card, phone or folder. ShutterHawk copies the photos into date folders and skips the ones you already have.
 - **Reads** JPEG, PNG, GIF, BMP, TIFF, WebP and more. HEIC, AVIF and camera RAW files work when their Windows extensions from the Microsoft Store are installed.
 - Dark and Light themes with five accent colours, and keyboard shortcuts for everything.

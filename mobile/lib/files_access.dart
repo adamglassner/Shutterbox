@@ -15,14 +15,14 @@ class FilesAccess {
     }
   }
 
-  /// Explains why, then asks. True when Shutterbox has it.
+  /// Explains why, then asks. True when ShutterHawk has it.
   static Future<bool> ensure(BuildContext context, String why) async {
     if (await granted()) return true;
     if (!context.mounted) return false;
     final go = await confirm(
       context,
       'Allow access to your files',
-      '$why\n\nAndroid will open a settings page: turn on "Allow access to manage all files" for Shutterbox, then come back.',
+      '$why\n\nAndroid will open a settings page: turn on "Allow access to manage all files" for ShutterHawk, then come back.',
       action: 'Continue',
     );
     if (!go || !context.mounted) return false;

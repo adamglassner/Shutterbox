@@ -8,7 +8,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as hash;
 import 'package:cryptography/cryptography.dart';
 
-/// The Locked album's file format, byte for byte the same as Shutterbox for Windows (Library/Vault.cs), so an album
+/// The Locked album's file format, byte for byte the same as ShutterHawk for Windows (Library/Vault.cs), so an album
 /// made on a PC opens on the phone and the other way round.
 ///
 /// A .sbox file is "SBOX1", a 12-byte nonce, then the content in 1 MiB pieces, each its 16-byte AES-256-GCM tag and
@@ -115,7 +115,7 @@ class Sbox {
   }
 
   static Future<Uint8List> decryptBytes(List<int> data, List<int> key) async {
-    if (data.length < magic.length + nonceSize || !_isMagic(data)) throw const FormatException('This isn\'t a Shutterbox Locked album file.');
+    if (data.length < magic.length + nonceSize || !_isMagic(data)) throw const FormatException('This isn\'t a ShutterHawk Locked album file.');
     final base = data.sublist(magic.length, magic.length + nonceSize);
     final k = SecretKey(key);
     final out = BytesBuilder(copy: false);
@@ -187,7 +187,7 @@ class Sbox {
     try {
       final total = await src.length();
       final head = await src.read(magic.length + nonceSize);
-      if (head.length != magic.length + nonceSize || !_isMagic(head)) throw const FormatException('This isn\'t a Shutterbox Locked album file.');
+      if (head.length != magic.length + nonceSize || !_isMagic(head)) throw const FormatException('This isn\'t a ShutterHawk Locked album file.');
       final base = head.sublist(magic.length);
       final k = SecretKey(key);
       for (var index = 0;; index++) {

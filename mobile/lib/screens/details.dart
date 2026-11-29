@@ -127,7 +127,7 @@ class _DetailsSheetState extends State<DetailsSheet> {
                 child: const Text('Map'),
               )),
         row(i.locked ? Icons.lock_outline : Icons.folder_outlined, i.locked ? 'Locked album' : i.folder, i.locked ? 'Encrypted' : 'Folder'),
-        if (i.rotation != 0) row(Icons.rotate_right, 'Rotated ${i.rotation}° in Shutterbox', 'The file isn\'t changed'),
+        if (i.rotation != 0) row(Icons.rotate_right, 'Rotated ${i.rotation}° in ShutterHawk', 'The file isn\'t changed'),
         if (albums.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

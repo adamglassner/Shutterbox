@@ -14,7 +14,7 @@ import 'vision.dart';
 
 /// Runs the models with ONNX Runtime in Kotlin (MainActivity, written by tool/patch_native.py), off the UI thread.
 class NativeVisionEngine implements VisionEngine {
-  static const _channel = MethodChannel('shutterbox/vision');
+  static const _channel = MethodChannel('shutterhawk/vision');
 
   @override
   Future<Map<String, Float32List>> run(String model, String input, Float32List data, List<int> shape) async {
@@ -77,8 +77,8 @@ Rgb rotate(Rgb img, int quarterTurns) {
   return Rgb(o, nw, nh);
 }
 
-/// Looks through the library while Shutterbox is open (newest photos first), finding faces and what's in each photo,
-/// and keeps [people] up to date. Pauses when Shutterbox goes to the background.
+/// Looks through the library while ShutterHawk is open (newest photos first), finding faces and what's in each photo,
+/// and keeps [people] up to date. Pauses when ShutterHawk goes to the background.
 class Analyzer extends ChangeNotifier {
   Analyzer({required this.library, required this.people, required this.vision, required this.settings});
 

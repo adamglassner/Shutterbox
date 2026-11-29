@@ -275,7 +275,7 @@ class CheckResult {
   final problems = <String>[];
 }
 
-/// The Locked album: copies of photos and videos encrypted so they can't be opened outside Shutterbox.
+/// The Locked album: copies of photos and videos encrypted so they can't be opened outside ShutterHawk.
 ///
 /// The Windows app's design and files (docs/locked-album-format.md): a random 256-bit key encrypts everything with
 /// AES-256-GCM; the key is stored only wrapped by your PIN or password (PBKDF2-SHA256, 600,000 rounds) and by the
@@ -293,7 +293,10 @@ class Vault extends ChangeNotifier {
   /// For the wrong-guess log.
   final String deviceId, deviceName;
 
-  static const portableFolderName = 'Shutterbox Locked album';
+  static const portableFolderName = 'ShutterHawk Locked album';
+
+  /// What the folder was called before 0.7.0, when ShutterHawk was Shutterbox (still recognised).
+  static const oldPortableFolderName = 'Shutterbox Locked album';
 
   Uint8List? _key;
   Map<String, VaultItem> _records = {};
@@ -302,7 +305,7 @@ class Vault extends ChangeNotifier {
   int _busy = 0;
   bool _lockWhenDone = false;
 
-  /// Set when you use Shutterbox, for auto-lock.
+  /// Set when you use ShutterHawk, for auto-lock.
   DateTime lastActivity = DateTime.now();
 
   /// The failed attempts shown after the last unlock (since the one before it).
@@ -500,7 +503,7 @@ class Vault extends ChangeNotifier {
         } catch (_) {}
       }
     }
-    // the old index: items added by Shutterbox 0.2.0 or 0.3.0
+    // the old index: items added by ShutterHawk 0.2.0 or 0.3.0
     final index = File(_indexFile);
     if (await index.exists()) {
       final parsed = parseIndex(await Sbox.decryptBytes(await index.readAsBytes(), key));
@@ -659,11 +662,11 @@ class Vault extends ChangeNotifier {
     _changed();
   }
 
-  /// Moves the album into a "Shutterbox Locked album" folder inside [parent] (a synced folder, an SD card…).
+  /// Moves the album into a "ShutterHawk Locked album" folder inside [parent] (a synced folder, an SD card…).
   /// Everything is copied and checked before the old copy is deleted. Returns null when done, or why it couldn't.
   Future<String?> moveTo(String parent, {void Function(int done, int total)? progress}) async {
     if (!isSetUp) return 'There\'s no Locked album to move yet.';
-    if (isBusy) return 'Wait until Shutterbox finishes adding or restoring.';
+    if (isBusy) return 'Wait until ShutterHawk finishes adding or restoring.';
     final from = Directory(folder).absolute.path;
     final to = '${Directory(parent).absolute.path}/$portableFolderName';
     if (_same(from, to)) return 'The Locked album is already there.';
@@ -700,13 +703,14 @@ class Vault extends ChangeNotifier {
   /// Uses a Locked album folder made on another phone or PC. Returns the folder to use, or throws why not.
   static String findAlbumFolder(String chosen) {
     if (isVaultFolder('$chosen/$portableFolderName')) return '$chosen/$portableFolderName';
+    if (isVaultFolder('$chosen/$oldPortableFolderName')) return '$chosen/$oldPortableFolderName';
     if (isVaultFolder(chosen)) return chosen;
     try {
       for (final d in Directory(chosen).listSync().whereType<Directory>()) {
         if (isVaultFolder(d.path)) return d.path;
       }
     } catch (_) {}
-    throw const FileSystemException('That folder doesn\'t have a Shutterbox Locked album in it. Choose the "Shutterbox Locked album" folder.');
+    throw const FileSystemException('That folder doesn\'t have a ShutterHawk Locked album in it. Choose the "ShutterHawk Locked album" folder.');
   }
 
   Future<String?> openFolder(String chosen) async {
@@ -716,7 +720,7 @@ class Vault extends ChangeNotifier {
     } on FileSystemException catch (e) {
       return e.message;
     }
-    if (isBusy) return 'Wait until Shutterbox finishes adding or restoring.';
+    if (isBusy) return 'Wait until ShutterHawk finishes adding or restoring.';
     lock();
     folder = found;
     _changed();
@@ -1141,7 +1145,7 @@ class Vault extends ChangeNotifier {
 
   String get _tempDir => tempFolder ?? '${Directory.systemTemp.path}/LockedPlayback';
 
-  /// Decrypts a video to a temporary file so it can play. Deleted when you move on, lock or close Shutterbox.
+  /// Decrypts a video to a temporary file so it can play. Deleted when you move on, lock or close ShutterHawk.
   Future<File> decryptForPlayback(Item p, {void Function(double)? progress}) async {
     final key = _keyFor(p.protectedIn);
     final dir = Directory(_tempDir);
@@ -1153,7 +1157,7 @@ class Vault extends ChangeNotifier {
   }
 
   /// Decrypts items under their own names to share for a moment. The copies are deleted on [cleanTemp]
-  /// (when it locks, and when Shutterbox starts).
+  /// (when it locks, and when ShutterHawk starts).
   Future<List<File>> decryptToShare(List<Item> list) async {
     final dir = Directory('$_tempDir/share-${VaultItem.newId().substring(0, 8)}');
     await dir.create(recursive: true);
@@ -1422,7 +1426,7 @@ class Vault extends ChangeNotifier {
     await tmp.rename(f.path);
   }
 
-  /// The index for Shutterbox 0.2.0 and 0.3.0: the main album's items and its unprotected albums.
+  /// The index for ShutterHawk 0.2.0 and 0.3.0: the main album's items and its unprotected albums.
   Future<void> _saveIndex() async {
     final key = _key;
     if (key == null) return;

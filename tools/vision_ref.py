@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference for Shutterbox's on-device vision (People and "search by what's in the photo").
+"""Reference for ShutterHawk's on-device vision (People and "search by what's in the photo").
 
 The Android (Dart) and Windows (C#) apps implement the same steps; this file is what they're checked against.
 

@@ -1,6 +1,6 @@
 # The Locked album's files
 
-Shutterbox for Windows and Shutterbox for Android use the same Locked album folder, so one album can move between
+ShutterHawk for Windows and ShutterHawk for Android use the same Locked album folder, so one album can move between
 them or be shared through a cloud folder. This is the format both follow. `mobile/tool/vault_ref.py` is a small
 reference implementation that the tests of both apps check against.
 
@@ -25,7 +25,7 @@ All JSON uses the property names shown (PascalCase). Dates without `Z` are local
 | `records/<id>.sbox` | Since 0.4.0, one per item: its details (below). |
 | `albums/<id>.sbox` | Since 0.4.0, one per album inside the Locked album (below). |
 | `protected/<album id>/…` | Since 0.4.0, an album with its own PIN: `records/`, `items/` and `thumbs/` like above, encrypted with that album's own key. |
-| `index.sbox` | The list of items and albums in one file (version 2: `{"Version":2,"Items":[…],"Albums":[…]}`; version 1 was just the list of items). Shutterbox 0.2.0 and 0.3.0 read only this. Since 0.4.0 it's still written, for them, but `records/` and `albums/` are what count. |
+| `index.sbox` | The list of items and albums in one file (version 2: `{"Version":2,"Items":[…],"Albums":[…]}`; version 1 was just the list of items). ShutterHawk 0.2.0 and 0.3.0 read only this. Since 0.4.0 it's still written, for them, but `records/` and `albums/` are what count. |
 | `attempts/<device id>.json` | Since 0.4.0, plain: `{"Device": name, "LastUnlock": UTC date, "Failed": [{"Time": UTC date, "What": "PIN" / "Password" / "Recovery key" / "Album PIN"}]}` (the last 50). |
 | `intruder.json`, `intruder-key.sbox`, `intruders/` | Since 0.4.0, when "Photograph wrong guesses" is on (below). |
 
@@ -58,7 +58,7 @@ index.
 
 ### Wrong guesses
 
-Each device keeps its own `attempts/<device id>.json`. On unlocking, Shutterbox shows the failed attempts from all
+Each device keeps its own `attempts/<device id>.json`. On unlocking, ShutterHawk shows the failed attempts from all
 devices since the latest `LastUnlock`. Making you wait after several wrong guesses is done on each device; the real
 protection against guessing is the 600,000 PBKDF2 rounds each guess costs.
 

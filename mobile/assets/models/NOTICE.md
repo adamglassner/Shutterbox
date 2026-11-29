@@ -1,4 +1,4 @@
-# Models used by Shutterbox
+# Models used by ShutterHawk
 
 All three run on your own device; nothing is uploaded. From [OpenCV Zoo](https://github.com/opencv/opencv_zoo) at commit 48b10fa505aeb51fbd127fc60a5c660040e823b7.
 

@@ -136,7 +136,7 @@ class IntruderCrypto {
 
   static Future<Uint8List> open(Map<String, dynamic> privateKey, List<int> blob) async {
     for (var i = 0; i < magic.length; i++) {
-      if (blob.length < 7 || blob[i] != magic[i]) throw const FormatException('Not a Shutterbox photo of a wrong guess.');
+      if (blob.length < 7 || blob[i] != magic[i]) throw const FormatException('Not a ShutterHawk photo of a wrong guess.');
     }
     final n = (blob[5] << 8) | blob[6];
     final fileKey = decrypt(privateKey, blob.sublist(7, 7 + n));

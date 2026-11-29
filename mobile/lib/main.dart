@@ -33,7 +33,7 @@ Future<void> main() async {
   final defaultLocked = '${support.path}/Locked';
   if (settings.deviceId.isEmpty) settings.update((s) => s.deviceId = VaultItem.newId().substring(0, 12));
   final vault = Vault(settings.lockedFolder ?? defaultLocked, tempFolder: '${cache.path}/LockedPlayback', deviceId: settings.deviceId, deviceName: 'Android phone');
-  vault.cleanTemp(); // in case Shutterbox was closed while a Locked album video played
+  vault.cleanTemp(); // in case ShutterHawk was closed while a Locked album video played
   final app = AppState(
     settings: settings,
     library: library,
@@ -48,7 +48,7 @@ Future<void> main() async {
     await people.load();
     app.attachPeople(people, Analyzer(library: library, people: people, vision: Vision(NativeVisionEngine()), settings: settings));
   } catch (_) {}
-  runApp(ShutterboxApp(app: app));
+  runApp(ShutterHawkApp(app: app));
   unawaited(_start(app));
 }
 
@@ -69,18 +69,18 @@ Future<void> _start(AppState app) async {
   await app.updater.check();
 }
 
-class ShutterboxApp extends StatefulWidget {
-  const ShutterboxApp({super.key, required this.app, this.home});
+class ShutterHawkApp extends StatefulWidget {
+  const ShutterHawkApp({super.key, required this.app, this.home});
   final AppState app;
 
   /// Tests and screenshots start elsewhere.
   final Widget? home;
 
   @override
-  State<ShutterboxApp> createState() => _ShutterboxAppState();
+  State<ShutterHawkApp> createState() => _ShutterHawkAppState();
 }
 
-class _ShutterboxAppState extends State<ShutterboxApp> with WidgetsBindingObserver {
+class _ShutterHawkAppState extends State<ShutterHawkApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -103,7 +103,7 @@ class _ShutterboxAppState extends State<ShutterboxApp> with WidgetsBindingObserv
         app.returned();
         if (app.library.access != true) app.library.scan(); // after allowing access in Android's settings
       case AppLifecycleState.detached:
-        app.vault.lock(); // always when Shutterbox closes
+        app.vault.lock(); // always when ShutterHawk closes
       default:
         break;
     }
@@ -117,7 +117,7 @@ class _ShutterboxAppState extends State<ShutterboxApp> with WidgetsBindingObserv
       child: ListenableBuilder(
         listenable: app.settings,
         builder: (context, _) => MaterialApp(
-          title: 'Shutterbox',
+          title: 'ShutterHawk',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(Brightness.light, app.settings.accent),
           darkTheme: buildTheme(Brightness.dark, app.settings.accent),

@@ -47,7 +47,7 @@ class Item {
   double? latitude, longitude;
   String? make, model;
 
-  /// 0, 90, 180 or 270: Shutterbox's own rotation (the file isn't changed).
+  /// 0, 90, 180 or 270: ShutterHawk's own rotation (the file isn't changed).
   int rotation;
 
   /// Bytes (0 when not known yet).
@@ -101,7 +101,7 @@ class Album {
       );
 }
 
-/// What you've added to an item: kept in Shutterbox's library, never in the file.
+/// What you've added to an item: kept in ShutterHawk's library, never in the file.
 class ItemMeta {
   bool favorite = false;
   String caption = '';

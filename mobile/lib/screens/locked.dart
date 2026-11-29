@@ -204,7 +204,7 @@ class _LockedTabState extends State<LockedTab> {
                         body: _searching
                             ? 'Search looks at names, captions, tags, cameras, albums, months and years.'
                             : album == null
-                                ? 'In Photos or Videos, select what you want to keep private and choose Lock. Or take photos straight into it with the camera button, or share them to "Lock with Shutterbox" from another app.'
+                                ? 'In Photos or Videos, select what you want to keep private and choose Lock. Or take photos straight into it with the camera button, or share them to "Lock with ShutterHawk" from another app.'
                                 : album.isProtected
                                     ? 'Select items in All and choose Album to move them in here. They\'re re-encrypted with this album\'s own key.'
                                     : 'Select items in All and choose Album to add them here.',
@@ -459,7 +459,7 @@ class WrongGuessesScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                'After 5 wrong guesses in a row on this phone, Shutterbox makes you wait, longer each time. '
+                'After 5 wrong guesses in a row on this phone, ShutterHawk makes you wait, longer each time. '
                 'What really protects the album is that each guess costs 600,000 rounds of PBKDF2, even for someone with a copy of the folder.',
                 style: TextStyle(color: p.text3, fontSize: 13, height: 1.4),
               ),
@@ -563,9 +563,9 @@ class LockedIntro extends StatelessWidget {
       const SizedBox(height: 18),
       Text('An album only you can open', textAlign: TextAlign.center, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w600, color: p.text)),
       const SizedBox(height: 18),
-      point(Icons.enhanced_encryption_outlined, 'Photos and videos you lock are encrypted (AES-256) so they can\'t be opened outside Shutterbox, not even by a gallery app or a computer.'),
+      point(Icons.enhanced_encryption_outlined, 'Photos and videos you lock are encrypted (AES-256) so they can\'t be opened outside ShutterHawk, not even by a gallery app or a computer.'),
       point(Icons.pin_outlined, 'Open it with a PIN or a password, and your fingerprint or face if you like. A recovery key gets you back in if you forget.'),
-      point(Icons.devices_outlined, 'It\'s the same Locked album as Shutterbox for Windows: copy the folder between your PC and your phone and open it on either.'),
+      point(Icons.devices_outlined, 'It\'s the same Locked album as ShutterHawk for Windows: copy the folder between your PC and your phone and open it on either.'),
       const SizedBox(height: 12),
       FilledButton.icon(
         onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const LockSetupScreen())),
@@ -960,11 +960,11 @@ class LockedActions {
     if (context.mounted) toast(context, n == 0 ? 'Already in ${album.name}' : '${album.isProtected ? 'Moved' : 'Added'} $n to ${album.name}');
   }
 
-  /// Shares for a moment: decrypted copies are made for the share and deleted when Shutterbox locks or restarts.
+  /// Shares for a moment: decrypted copies are made for the share and deleted when ShutterHawk locks or restarts.
   static Future<void> share(BuildContext context, List<Item> items) async {
     final app = AppScope.read(context);
     if (!await confirm(context, 'Share ${items.length == 1 ? 'it' : '${items.length} items'}?',
-        'Shutterbox makes temporary decrypted copies for the app you share to, and deletes them when the Locked album locks. The app you share with keeps what it receives.',
+        'ShutterHawk makes temporary decrypted copies for the app you share to, and deletes them when the Locked album locks. The app you share with keeps what it receives.',
         action: 'Share')) {
       return;
     }
@@ -993,14 +993,14 @@ class LockedActions {
     if (context.mounted) toast(context, '"${album.name}" now has its own ${r.$2 == 'PIN' ? 'PIN' : 'password'}');
   }
 
-  /// Items another app shared to "Lock with Shutterbox": copied into the Locked album (the other app's copy stays).
+  /// Items another app shared to "Lock with ShutterHawk": copied into the Locked album (the other app's copy stays).
   static Future<void> lockShared(BuildContext context, List<SharedFile> files) async {
     final app = AppScope.read(context);
     try {
       final media = files.where((f) => Item.isVideoName(f.name) || Item.photoExtensions.contains(Item.extension(f.name)) || f.mime.startsWith('image/') || f.mime.startsWith('video/')).toList();
       if (media.isEmpty) return;
-      if (!await confirm(context, 'Lock ${media.length == 1 ? 'this' : '${media.length} items'} with Shutterbox?',
-          'Shutterbox puts an encrypted copy in the Locked album. The app you shared from keeps its own copy: delete it there if you want it gone.',
+      if (!await confirm(context, 'Lock ${media.length == 1 ? 'this' : '${media.length} items'} with ShutterHawk?',
+          'ShutterHawk puts an encrypted copy in the Locked album. The app you shared from keeps its own copy: delete it there if you want it gone.',
           action: 'Lock')) {
         return;
       }
@@ -1032,11 +1032,11 @@ class LockedActions {
     }
   }
 
-  /// Decrypts items back into your gallery (DCIM/Shutterbox/Restored) and takes them out of the Locked album.
+  /// Decrypts items back into your gallery (DCIM/ShutterHawk/Restored) and takes them out of the Locked album.
   static Future<bool> restore(BuildContext context, List<Item> items) async {
     final app = AppScope.read(context);
     if (!await confirm(context, 'Restore ${items.length == 1 ? 'it' : '${items.length} items'}?',
-        'They\'re decrypted into your gallery (DCIM/Shutterbox/Restored) and taken out of the Locked album.', action: 'Restore')) {
+        'They\'re decrypted into your gallery (DCIM/ShutterHawk/Restored) and taken out of the Locked album.', action: 'Restore')) {
       return false;
     }
     if (!context.mounted) return false;
@@ -1045,7 +1045,7 @@ class LockedActions {
       context,
       'Restoring',
       (report) => app.vault.restore(items, folder, progress: report, saved: (file, item) async {
-        final ok = await app.source.addToGallery(file, file.uri.pathSegments.last, 'DCIM/Shutterbox/Restored', taken: item.taken);
+        final ok = await app.source.addToGallery(file, file.uri.pathSegments.last, 'DCIM/ShutterHawk/Restored', taken: item.taken);
         try {
           await file.delete();
         } catch (_) {}
@@ -1089,16 +1089,16 @@ class LockedActions {
   /// Uses a Locked album folder from a PC or another phone (copied over USB, from a cloud folder, an SD card…).
   static Future<void> openOther(BuildContext context) async {
     final app = AppScope.read(context);
-    if (!await FilesAccess.ensure(context, 'To open a Locked album folder you copied to this phone, Shutterbox needs to read that folder.')) return;
+    if (!await FilesAccess.ensure(context, 'To open a Locked album folder you copied to this phone, ShutterHawk needs to read that folder.')) return;
     if (!context.mounted) return;
     if (app.vault.isSetUp &&
         !await confirm(context, 'Use another Locked album?',
-            'The Locked album Shutterbox uses now stays where it is (${friendlyPath(app.vault.folder)}). You can switch back by opening that folder.',
+            'The Locked album ShutterHawk uses now stays where it is (${friendlyPath(app.vault.folder)}). You can switch back by opening that folder.',
             action: 'Choose folder')) {
       return;
     }
     AppScope.read(context).expectReturn();
-    final dir = await FilePicker.platform.getDirectoryPath(dialogTitle: 'Choose the "Shutterbox Locked album" folder');
+    final dir = await FilePicker.platform.getDirectoryPath(dialogTitle: 'Choose the "ShutterHawk Locked album" folder');
     if (dir == null || !context.mounted) return;
     final previousBio = app.vault.identity;
     final e = await app.vault.openFolder(dir);
@@ -1111,7 +1111,7 @@ class LockedActions {
   /// Moves the album into a folder you choose (a synced folder, an SD card…).
   static Future<void> moveTo(BuildContext context) async {
     final app = AppScope.read(context);
-    if (!await FilesAccess.ensure(context, 'To move the Locked album to a folder you choose, Shutterbox needs to write there.')) return;
+    if (!await FilesAccess.ensure(context, 'To move the Locked album to a folder you choose, ShutterHawk needs to write there.')) return;
     AppScope.read(context).expectReturn();
     final dir = await FilePicker.platform.getDirectoryPath(dialogTitle: 'Choose where to put the Locked album');
     if (dir == null || !context.mounted) return;

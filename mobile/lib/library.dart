@@ -27,7 +27,7 @@ class PhotoDetails {
   String get settings => [aperture, exposure, iso, focal].whereType<String>().where((s) => s.isNotEmpty).join('  ·  ');
 }
 
-/// Your library: the phone's photos and videos plus what Shutterbox adds to them (favorites, captions, tags, rotation,
+/// Your library: the phone's photos and videos plus what ShutterHawk adds to them (favorites, captions, tags, rotation,
 /// albums, Trash), kept in library.json. The files themselves are never changed.
 class Library extends ChangeNotifier {
   Library(this.source, this.settings, {this.file});
@@ -46,7 +46,7 @@ class Library extends ChangeNotifier {
   bool scanning = false;
   bool loaded = false;
 
-  /// False when Android hasn't given Shutterbox access to photos and videos.
+  /// False when Android hasn't given ShutterHawk access to photos and videos.
   bool? access;
   String? problem;
   int _version = 0;
@@ -99,7 +99,7 @@ class Library extends ChangeNotifier {
   }
 
   /// Finds the phone's photos and videos (in the folders chosen in Settings). With [ask], asks Android for access
-  /// when Shutterbox doesn't have it yet.
+  /// when ShutterHawk doesn't have it yet.
   Future<void> scan({bool ask = false}) async {
     if (scanning) return;
     scanning = true;
@@ -387,7 +387,7 @@ class Library extends ChangeNotifier {
     changed();
   }
 
-  /// Rotates in Shutterbox only (remembered in the library; the file isn't changed).
+  /// Rotates in ShutterHawk only (remembered in the library; the file isn't changed).
   void rotate(Iterable<Item> items, int degrees) {
     for (final i in items) {
       final m = metaOf(i);

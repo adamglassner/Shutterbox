@@ -77,7 +77,7 @@ class _LockedCameraScreenState extends State<LockedCameraScreen> {
   Future<void> _start() async {
     try {
       _cams = await availableCameras();
-      if (_cams.isEmpty) throw StateError('This phone has no camera Shutterbox can use.');
+      if (_cams.isEmpty) throw StateError('This phone has no camera ShutterHawk can use.');
       await _open(0);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');

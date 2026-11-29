@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""A reference copy of the Windows app's Locked album format (src/Shutterbox/Library/Vault.cs), for testing the phone's.
+"""A reference copy of the Windows app's Locked album format (src/ShutterHawk/Library/Vault.cs), for testing the phone's.
 
-  python3 tool/vault_ref.py make <folder>      writes a Locked album exactly as Shutterbox 0.3.0 for Windows does (test fixture)
+  python3 tool/vault_ref.py make <folder>      writes a Locked album exactly as ShutterHawk 0.3.0 for Windows does (test fixture)
   python3 tool/vault_ref.py check <folder>     opens a Locked album the phone app made and checks every file decrypts
   python3 tool/vault_ref.py make4 <folder>     writes a 0.4.0 Locked album (records, albums, a protected album, a sync
                                                conflict copy, a deleted item, an item only in the old index, wrong
@@ -73,7 +73,7 @@ def encrypt(data, key, base_nonce):
 
 def decrypt(blob, key):
     if blob[:5] != MAGIC:
-        raise ValueError("not a Shutterbox Locked album file")
+        raise ValueError("not a ShutterHawk Locked album file")
     base = blob[5:17]
     pos, index, out = 17, 0, bytearray()
     aes = AESGCM(key)
@@ -155,7 +155,7 @@ def make(folder):
     with open(os.path.join(folder, "index.sbox"), "wb") as f:
         f.write(encrypt(json.dumps(index, separators=(",", ":")).encode(), key, det(12, "index")))
 
-    # Version 1 index (a plain list), as Shutterbox 0.2.0 wrote it
+    # Version 1 index (a plain list), as ShutterHawk 0.2.0 wrote it
     with open(os.path.join(folder, "index-v1.sbox"), "wb") as f:
         f.write(encrypt(json.dumps(items[:1], separators=(",", ":")).encode(), key, det(12, "index1")))
 

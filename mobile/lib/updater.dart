@@ -10,7 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'settings.dart';
 import 'version.dart';
 
-/// A newer Shutterbox for Android on GitHub.
+/// A newer ShutterHawk for Android on GitHub.
 class UpdateInfo {
   UpdateInfo(this.version, this.apkUrl, this.apkName, this.size, this.notes, this.pageUrl);
   final String version, apkUrl, apkName, notes, pageUrl;
@@ -75,7 +75,7 @@ class Updater extends ChangeNotifier {
     final c = client ?? http.Client();
     try {
       final res = await c.get(Uri.parse('https://api.github.com/repos/$repo/releases?per_page=30'),
-          headers: {'Accept': 'application/vnd.github+json', 'User-Agent': 'Shutterbox-Android/$current'}).timeout(const Duration(seconds: 20));
+          headers: {'Accept': 'application/vnd.github+json', 'User-Agent': 'ShutterHawk-Android/$current'}).timeout(const Duration(seconds: 20));
       if (res.statusCode != 200) throw HttpException('GitHub said ${res.statusCode}');
       available = pick(jsonDecode(res.body) as List<dynamic>, current);
       lastChecked = DateTime.now();
@@ -110,7 +110,7 @@ class Updater extends ChangeNotifier {
       if (await dir.exists()) await dir.delete(recursive: true);
       await dir.create(recursive: true);
       final file = File('${dir.path}/${u.apkName}');
-      final res = await c.send(http.Request('GET', Uri.parse(u.apkUrl))..headers['User-Agent'] = 'Shutterbox-Android/$current');
+      final res = await c.send(http.Request('GET', Uri.parse(u.apkUrl))..headers['User-Agent'] = 'ShutterHawk-Android/$current');
       if (res.statusCode != 200) throw HttpException('download failed (${res.statusCode})');
       final total = res.contentLength ?? u.size;
       final sink = file.openWrite();
@@ -128,7 +128,7 @@ class Updater extends ChangeNotifier {
       notifyListeners();
       final r = await OpenFilex.open(file.path, type: 'application/vnd.android.package-archive');
       if (r.type != ResultType.done) {
-        return 'Downloaded, but Android didn\'t open the installer (${r.message}). Allow Shutterbox to install apps when Android asks, then try again.';
+        return 'Downloaded, but Android didn\'t open the installer (${r.message}). Allow ShutterHawk to install apps when Android asks, then try again.';
       }
       return null;
     } catch (e) {

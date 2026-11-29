@@ -133,7 +133,7 @@ void main() {
           await warm(app.full(i));
         }
       });
-      await tester.pumpWidget(ShutterboxApp(app: app, home: HomeScreen(initialTab: tab)));
+      await tester.pumpWidget(ShutterHawkApp(app: app, home: HomeScreen(initialTab: tab)));
       await tester.pumpAndSettle();
       if (then != null) {
         await then(tester.element(find.byType(HomeScreen)), app);
@@ -141,7 +141,7 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
         await tester.pumpAndSettle();
       }
-      await expectLater(find.byType(ShutterboxApp), matchesGoldenFile('screenshots/$name.png'));
+      await expectLater(find.byType(ShutterHawkApp), matchesGoldenFile('screenshots/$name.png'));
       app.dispose();
     } finally {
       debugDisableShadows = true;
@@ -182,7 +182,7 @@ void main() {
       }));
   testWidgets('settings', (t) => shot(t, '13-settings', locked: true, then: (c, app) async => push(c, const SettingsScreen())));
   testWidgets('update', (t) => shot(t, '14-update-available',
-      update: UpdateInfo('0.4.0', 'https://example/0.4.0.apk', 'Shutterbox-Android-0.4.0.apk', 31 * 1024 * 1024, '', Updater.releasesPage)));
+      update: UpdateInfo('0.4.0', 'https://example/0.4.0.apk', 'ShutterHawk-Android-0.4.0.apk', 31 * 1024 * 1024, '', Updater.releasesPage)));
   testWidgets('light', (t) => shot(t, '15-photos-light', theme: 'light'));
   testWidgets('import', (t) => shot(t, '16-import', then: (c, app) async => push(c, const ImportScreen())));
   testWidgets('folders', (t) => shot(t, '17-folders', tab: 2, then: (c, app) async => push(c, const FoldersScreen())));

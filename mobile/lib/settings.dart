@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-/// Shutterbox's settings (settings.json in the app's own storage).
+/// ShutterHawk's settings (settings.json in the app's own storage).
 class Settings extends ChangeNotifier {
   Settings([this.file]);
 
@@ -39,7 +39,7 @@ class Settings extends ChangeNotifier {
   String deviceId = '';
 
   // Locked album, on this phone
-  /// Lock the moment you leave Shutterbox (switch apps or turn the screen off).
+  /// Lock the moment you leave ShutterHawk (switch apps or turn the screen off).
   bool lockOnLeave = false;
 
   /// Lock when the phone is put face down.
@@ -51,7 +51,7 @@ class Settings extends ChangeNotifier {
   /// Keep the Locked album out of screenshots and the recent-apps preview.
   bool protectScreen = true;
 
-  /// Find faces and what's in each photo, on the phone, while Shutterbox is open.
+  /// Find faces and what's in each photo, on the phone, while ShutterHawk is open.
   bool findPeople = true;
 
   /// Wrong guesses in a row here, and until when to wait before the next.

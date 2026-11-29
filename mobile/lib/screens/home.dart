@@ -46,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  /// Something was shared to "Lock with Shutterbox".
+  /// Something was shared to "Lock with ShutterHawk".
   Future<void> _takeShared() async {
     final files = await Native.takeShared();
     if (files.isEmpty || !mounted) return;
@@ -178,8 +178,8 @@ class TimelineTab extends StatelessWidget {
               child: lib.access == false
                   ? EmptyState(
                       icon: Icons.photo_library_outlined,
-                      title: 'Let Shutterbox see your photos',
-                      body: 'Shutterbox shows the photos and videos already on your phone. It never moves or changes them, and nothing leaves your phone.',
+                      title: 'Let ShutterHawk see your photos',
+                      body: 'ShutterHawk shows the photos and videos already on your phone. It never moves or changes them, and nothing leaves your phone.',
                       action: Column(children: [
                         FilledButton(
                           onPressed: () async {
@@ -206,7 +206,7 @@ class TimelineTab extends StatelessWidget {
                               title: videos ? 'No videos yet' : 'No photos yet',
                               body: videos
                                   ? 'Videos on your phone show up here, apart from your photos.'
-                                  : 'Photos on your phone show up here, newest first. Import some from a camera card or a folder, or check which folders Shutterbox looks in (Settings → Folders).',
+                                  : 'Photos on your phone show up here, newest first. Import some from a camera card or a folder, or check which folders ShutterHawk looks in (Settings → Folders).',
                               action: OutlinedButton.icon(
                                 onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ImportScreen())),
                                 icon: const Icon(Icons.download_outlined),
@@ -318,7 +318,7 @@ class MainMenu extends StatelessWidget {
   }
 }
 
-/// "Shutterbox 0.4.0 is available" at the top of Photos.
+/// "ShutterHawk 0.4.0 is available" at the top of Photos.
 class UpdateBanner extends StatelessWidget {
   const UpdateBanner({super.key});
 
@@ -336,7 +336,7 @@ class UpdateBanner extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Text(
-            u.progress != null ? 'Downloading Shutterbox ${u.available!.version}… ${(u.progress! * 100).round()}%' : 'Shutterbox ${u.available!.version} is available',
+            u.progress != null ? 'Downloading ShutterHawk ${u.available!.version}… ${(u.progress! * 100).round()}%' : 'ShutterHawk ${u.available!.version} is available',
             style: TextStyle(color: p.text, fontWeight: FontWeight.w500),
           ),
         ),

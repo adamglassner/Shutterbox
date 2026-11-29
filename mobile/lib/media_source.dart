@@ -13,7 +13,7 @@ import 'models.dart';
 
 /// Where the library's photos and videos come from: the phone's gallery (MediaStore), or sample pictures in tests.
 abstract class MediaSource {
-  /// Asks for access to photos and videos. True when Shutterbox has it.
+  /// Asks for access to photos and videos. True when ShutterHawk has it.
   Future<bool> requestAccess();
 
   Future<bool> hasAccess();
@@ -41,7 +41,7 @@ abstract class MediaSource {
   /// Deletes for good, or to Android's own trash where it has one. Returns the ids that are gone.
   Future<List<String>> delete(List<Item> items, {bool toTrash = true});
 
-  /// Adds a file to the gallery in [relativePath] (DCIM/Shutterbox/2026/2026-10-14). False when it couldn't.
+  /// Adds a file to the gallery in [relativePath] (DCIM/ShutterHawk/2026/2026-10-14). False when it couldn't.
   Future<bool> addToGallery(File file, String name, String relativePath, {DateTime? taken});
 
   /// Called when the gallery changes (photos taken, deleted…).
@@ -53,7 +53,7 @@ abstract class MediaSource {
   /// Drops cached thumbnails.
   Future<void> clearCache();
 
-  /// Android's settings page for Shutterbox (to allow access after saying no).
+  /// Android's settings page for ShutterHawk (to allow access after saying no).
   Future<void> openSettings();
 }
 

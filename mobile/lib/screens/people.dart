@@ -58,7 +58,7 @@ class FaceAvatar extends StatelessWidget {
   }
 }
 
-/// People found in your photos, and the things Shutterbox recognised (as search suggestions).
+/// People found in your photos, and the things ShutterHawk recognised (as search suggestions).
 class PeopleScreen extends StatefulWidget {
   const PeopleScreen({super.key});
 
@@ -93,9 +93,9 @@ class _PeopleScreenState extends State<PeopleScreen> {
           status = 'Finding people and things is turned off.';
           turnOn = FilledButton(onPressed: () => app.settings.update((s) => s.findPeople = true), child: const Text('Turn on'));
         } else if (analyzer?.error != null) {
-          status = 'Shutterbox couldn\'t look through your photos: ${analyzer!.error}';
+          status = 'ShutterHawk couldn\'t look through your photos: ${analyzer!.error}';
         } else if (analyzer != null && analyzer.total > 0 && analyzer.done < analyzer.total) {
-          status = 'Looking through your photos: ${analyzer.done} of ${analyzer.total}. People and things appear as they\'re found (while Shutterbox is open).';
+          status = 'Looking through your photos: ${analyzer.done} of ${analyzer.total}. People and things appear as they\'re found (while ShutterHawk is open).';
         } else {
           status = 'Found on your phone; nothing is uploaded. Tap a person to see their photos and give them a name.';
         }
@@ -151,7 +151,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   sliver: SliverToBoxAdapter(
-                    child: Text('What Shutterbox recognised in your photos. Tap one to search for it, or search for anything (beach, dog, cake…).',
+                    child: Text('What ShutterHawk recognised in your photos. Tap one to search for it, or search for anything (beach, dog, cake…).',
                         style: TextStyle(color: p.text2, height: 1.35)),
                   ),
                 ),
