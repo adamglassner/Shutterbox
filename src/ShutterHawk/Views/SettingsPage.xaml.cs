@@ -67,7 +67,6 @@ public partial class SettingsPage : UserControl
             void Pick(ComboBox c, string tag) => c.SelectedItem = c.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == tag) ?? c.Items[0];
             Pick(SlideOrderBox, S.SlideshowOrder);
             Pick(SlideVideosBox, S.SlideshowVideos);
-            Pick(AtOnceBox, S.PhotosAtOnce.ToString());
             SlideLoopBox.IsChecked = S.SlideshowLoop;
             VersionText.Text = "ShutterHawk " + AppInfo.Version;
             RefreshLocked();
@@ -305,7 +304,6 @@ public partial class SettingsPage : UserControl
         if (_loading) return;
         if (SlideOrderBox.SelectedItem is ComboBoxItem o) S.SlideshowOrder = (string)o.Tag;
         if (SlideVideosBox.SelectedItem is ComboBoxItem v) S.SlideshowVideos = (string)v.Tag;
-        if (AtOnceBox.SelectedItem is ComboBoxItem a) S.PhotosAtOnce = int.Parse((string)a.Tag);
         S.SlideshowLoop = SlideLoopBox.IsChecked == true;
         SettingsService.Save();
     }

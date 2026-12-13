@@ -1113,7 +1113,6 @@ public partial class MainWindow
 
             // stop at the end, or start again
             S.SlideshowLoop = false;
-            S.PhotosAtOnce = 1;
             StartSlideshow(some.Take(3).ToList());
             ViewerStep(1); ViewerStep(1);
             Assert(SlideshowRunning, "still going on the last one");
@@ -1155,84 +1154,107 @@ public partial class MainWindow
             await Idle();
         });
 
-        await Test("Collage: several photos at once", async () =>
+        await Test("Collages", async () =>
         {
-            // every layout fills the screen, wide or tall
-            for (int n = 1; n <= CollageShape.Max; n++)
-                foreach (var (w, h) in new[] { (1600.0, 900.0), (900.0, 1600.0) })
+            // the page: photos keep their shape, tidy up makes an even grid, the last one is on top
+            var doc = new CollageDoc { Aspect = 16.0 / 9 };
+            var first = doc.Add("a", 1.5);
+            Assert(Math.Abs(first.H - first.W * doc.Aspect / 1.5) < 1e-9, "a photo keeps its shape on the page");
+            for (int i = 0; i < 5; i++) doc.Add("p" + i, i % 2 == 0 ? 1.5 : 0.75);
+            doc.Tidy(id => id.StartsWith("p") && (id[1] - '0') % 2 == 1 ? 0.75 : 1.5);
+            Assert(doc.Pieces.All(p => p.X >= -1e-9 && p.Y >= -1e-9 && p.X + p.W <= 1 + 1e-9 && p.Y + p.H <= 1 + 1e-9), "tidy keeps everything on the page");
+            for (int i = 0; i < doc.Pieces.Count; i++)
+                for (int j = i + 1; j < doc.Pieces.Count; j++)
                 {
-                    var rects = CollageShape.Default(n).Rects(w, h);
-                    AreEqual(n, rects.Count, $"{n} cells");
-                    Assert(Math.Abs(rects.Sum(r => r.Width * r.Height) - 1) < 1e-9, $"{n} cells fill the screen");
+                    var a1 = doc.Pieces[i]; var b1 = doc.Pieces[j];
+                    double ow = Math.Min(a1.X + a1.W, b1.X + b1.W) - Math.Max(a1.X, b1.X), oh = Math.Min(a1.Y + a1.H, b1.Y + b1.H) - Math.Max(a1.Y, b1.Y);
+                    Assert(ow <= 1e-9 || oh <= 1e-9, "tidy doesn't overlap photos");
                 }
-            var shape = CollageShape.Default(4);
-            shape.MoveLineBorder(0, 0.2);
-            Assert(shape.Rects(1600, 900)[0].Height > 0.69, "dragging a border makes a row bigger");
-            shape.MoveCellBorder(0, 0, -5);
-            Assert(Math.Abs(shape.Rects(1600, 900)[0].Width - CollageShape.MinShare) < 1e-9, "but never too small");
-            var back = CollageShape.Load(shape.Save(), 4);
-            AreEqual(shape.Rects(1600, 900)[0], back.Rects(1600, 900)[0], "sizes are saved");
-            AreEqual(5, CollageShape.Load("nonsense", 5).Count, "a broken saved size falls back");
+            doc.ToFront(first);
+            AreEqual(first, doc.Pieces.Last(), "bring forward");
+            doc.ToBack(first);
+            AreEqual(first, doc.Pieces[0], "send back");
+            first.X = 5; first.Y = -5; first.W = 0;
+            doc.Clamp(first);
+            Assert(first.X < 1 && first.Y + first.H > 0 && first.W >= CollageDoc.MinSize, "a photo can't be lost off the page");
 
+            // making one from a selection
             ShowView(LibraryView.Photos);
             await Idle();
-            var list = _flat.Select(i => i.Photo).ToList();
-            S.PhotosAtOnce = 6;
-            OpenViewer(list[0], list);
+            var photos = _flat.Select(i => i.Photo).Where(p => !p.Unreadable && !p.IsVideo).ToList();
+            var editor = NewCollage(photos.Take(5).ToList());
+            editor.WindowState = WindowState.Normal;
+            editor.Width = 1360; editor.Height = 860;
             await Idle();
-            Assert(ViewerCollage.Visibility == Visibility.Visible && ViewerImage.Source == null, "the viewer shows a collage");
-            AreEqual(6, CollagePage.Count, "six at once");
-            AreEqual(6, ViewerCollage.Children.OfType<Border>().Count(b => b.Tag is Photo), "six tiles");
-            Assert(ViewerCollage.Children.OfType<Border>().Any(b => "handle".Equals(b.Tag)), "with borders to drag");
-            Assert(ViewerCounter.Text.StartsWith("1–6 of"), "counter: " + ViewerCounter.Text);
-            ViewerStep(1);
-            AreEqual(6, ViewerIndex, "→ moves on a screenful");
-            AreEqual(list[6], CollagePage[0], "the next six");
-            ViewerStep(-1);
-            AreEqual(0, ViewerIndex, "← goes back");
+            await Task.Delay(300);
+            AreEqual(5, editor.Doc.Pieces.Count, "the five you chose");
+            AreEqual(1, CollageStore.Current.All.Count(d => d.Id == editor.Doc.Id), "saved straight away");
+            Assert(CountCollages.Text == CollageStore.Current.All.Count.ToString(), "counted in the sidebar");
 
-            // choose a different photo for a tile
-            var other = list[20];
-            SetTilePhoto(2, other);
-            AreEqual(other, CollagePage[2], "a tile shows the photo you chose");
+            // move, resize, turn, undo
+            var piece = editor.Doc.Pieces[0];
+            editor.Select(piece);
+            double x0 = piece.X, w0 = piece.W;
+            editor.Change(() => { piece.X = 0.05; piece.Y = 0.07; });
+            editor.Change(() => editor.ScaleAboutCentre(piece, 1.5));
+            Assert(Math.Abs(piece.W - w0 * 1.5) < 1e-9, "resized");
+            editor.Change(() => piece.Angle = -8);
+            editor.Undo(); editor.Undo(); editor.Undo();
+            piece = editor.Doc.Pieces[0];
+            Assert(Math.Abs(piece.X - x0) < 1e-9 && Math.Abs(piece.W - w0) < 1e-9, "undo puts it back");
+            editor.Redo();
+            Assert(Math.Abs(editor.Doc.Pieces[0].X - 0.05) < 1e-9, "redo");
 
-            // resize, remembered
-            CollageLayout.MoveLineBorder(0, 0.15);
-            SaveShape();
-            Assert(S.CollageSizes.ContainsKey("6"), "sizes remembered for six at once");
-            LayoutCollage();
-            var tiles = ViewerCollage.Children.OfType<Border>().Where(b => b.Tag is Photo).ToList();
-            Assert(tiles[0].Height > tiles[4].Height + 40, "the first row is taller now");
-            await WaitForThumbs(6);
-            await Task.Delay(500);
-            Shot("26-collage");
-            ResetCollageSizes();
-            Assert(!S.CollageSizes.ContainsKey("6"), "and back to even sizes");
+            // change a photo, add one, remove one
+            piece = editor.Doc.Pieces[1];
+            var other = photos[8];
+            editor.SetPhoto(piece, other);
+            AreEqual(other.Id, piece.Photo, "a different photo in that place");
+            Assert(Math.Abs(piece.H - editor.Doc.HeightFor(piece.W, (double)other.DisplayWidth / other.DisplayHeight)) < 1e-6, "with its own shape");
+            var added = editor.AddPhoto(photos[9]);
+            AreEqual(6, editor.Doc.Pieces.Count, "added");
+            AreEqual(added, editor.Doc.Pieces.Last(), "on top");
+            AreEqual(added, editor.Selected, "and selected");
+            editor.Remove(added);
+            AreEqual(5, editor.Doc.Pieces.Count, "removed");
+            editor.Tidy();
+            var p0 = editor.Doc.Pieces[0];
+            editor.Change(() => { p0.W *= 1.4; p0.H *= 1.4; p0.Angle = -6; editor.Doc.ToFront(p0); });
+            editor.Select(p0);
+            await Task.Delay(800);
+            ShotOf(editor, "26-collage-editor");
 
-            // up to 10, and a slideshow of collages
-            SetPhotosAtOnce(10);
-            AreEqual(10, CollagePage.Count, "ten at once");
-            AreEqual(10, S.PhotosAtOnce, "remembered");
-            StartSlideshowHere();
-            Assert(!ViewerCollage.Children.OfType<Border>().Any(b => "handle".Equals(b.Tag)), "no grab bars while it plays");
-            SlideshowTick();
-            AreEqual(10, ViewerIndex, "a slideshow moves on ten at a time");
+            // saved, and as a picture
+            editor.SaveNow();
+            var reloaded = new CollageStore(CollageStore.Current.FilePath);
+            reloaded.Load();
+            var back = reloaded.Get(editor.Doc.Id);
+            Assert(back != null && back.Pieces.Count == 5 && Math.Abs(back.Pieces.Last().Angle + 6) < 1e-9, "saved with every change");
+            var png = IOPath.Combine(App.SelfTestRoot, "collage.png");
+            editor.SavePicture(png, 1600);
+            var dec = BitmapDecoder.Create(new Uri(png), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            AreEqual(1600, dec.Frames[0].PixelWidth, "saved as a picture");
+            AreEqual(900, dec.Frames[0].PixelHeight, "the page's shape");
+
+            // the list, and a panic lock closes the editor
+            ShowView(LibraryView.Collages);
+            await Idle();
+            Assert(CollagesHost.Visibility == Visibility.Visible, "Collages page shows");
+            await Task.Delay(400);
+            Shot("27-collages");
+            Panic();
+            Assert(!CollageEditor.Open.Any(), "panic lock closes collages too");
+            WindowState = WindowState.Normal;
+            Activate();
+            await Idle();
+
+            // slideshows stay one at a time
+            StartSlideshow(photos.Take(4).ToList());
+            Assert(ViewerImage.Visibility == Visibility.Visible || ViewerImage.Source != null || _viewPhoto != null, "a slideshow shows one photo");
             StopSlideshow();
-
-            // open one on its own
-            OpenTile(1);
-            AreEqual(1, PhotosAtOnce, "one at a time");
-            AreEqual(list[11], ViewerPhoto, "the photo you opened");
-            Assert(ViewerCollage.Visibility == Visibility.Collapsed, "no collage");
             CloseViewer();
-
-            // a selection, together
-            OpenCollage(list.Where(p => !p.Unreadable).Take(3).ToList());
-            AreEqual(3, CollagePage.Count, "three you selected, together");
-            Assert(CollageLayout.Columns, "one big and two small");
-            CloseViewer();
-            S.PhotosAtOnce = 1;
-            S.CollageSizes.Clear();
+            CollageStore.Current.Delete(editor.Doc.Id);
+            ShowView(LibraryView.Photos);
             await Idle();
         });
 

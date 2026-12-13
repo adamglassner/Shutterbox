@@ -5,6 +5,7 @@ using System.Windows.Interop;
 using Microsoft.Win32;
 using ShutterHawk.Library;
 using ShutterHawk.Services;
+using ShutterHawk.Views;
 
 namespace ShutterHawk;
 
@@ -58,6 +59,7 @@ public partial class MainWindow
     public void Panic()
     {
         if (ViewerOpen) CloseViewer(); // a slideshow or photo goes at once
+        foreach (var w in CollageEditor.Open) w.Close();
         LockNow();
         if (_view == LibraryView.Locked) ShowView(LibraryView.Photos);
         WindowState = WindowState.Minimized;

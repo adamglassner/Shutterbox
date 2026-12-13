@@ -242,8 +242,7 @@ public partial class MainWindow
             Item(m, "", "Set as desktop background", () => ShowToast(Shell.SetWallpaper(one.Path) ? "Desktop background changed" : "Couldn't set the desktop background"));
         }
         Item(m, "", "Slideshow…", () => ShowSlideshowDialog(photos.Count > 1 ? "selected" : null), true, "F5");
-        if (photos.Count is >= 2 and <= CollageShape.Max)
-            Item(m, "\uF0E2", "View together (collage)", () => OpenCollage(photos));
+        Item(m, "\uF0E2", photos.Count > 1 ? "Make a collage…" : "Make a collage with this…", () => NewCollage(photos), photos.Count <= CollageDoc.MaxPieces);
         m.Items.Add(new Separator());
         FillLockMenu(m, photos);
         m.Items.Add(new Separator());

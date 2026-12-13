@@ -79,11 +79,7 @@ public sealed class AppSettings
     public string SlideshowVideos { get; set; } = "clip";
     /// <summary>What the last slideshow showed: "view", "selected", "all", "favorites", "album:id", "folder:path" or "person:id".</summary>
     public string SlideshowSource { get; set; } = "view";
-    /// <summary>How many photos and videos the viewer and slideshows show at once (1 to 10): more than one is a collage.</summary>
-    public int PhotosAtOnce { get; set; } = 1;
     public const int ClipSeconds = 10;
-    /// <summary>Your sizes for each collage (by how many it shows), as you dragged the borders.</summary>
-    public Dictionary<string, string> CollageSizes { get; set; } = new();
 
     // ---- Window ----
     public double WinLeft { get; set; } = double.NaN;
@@ -196,8 +192,6 @@ public static class SettingsService
         if (s.SlideshowOrder is not ("oldest" or "newest" or "shuffle")) s.SlideshowOrder = "oldest";
         if (s.SlideshowVideos is not ("none" or "clip" or "whole")) s.SlideshowVideos = "clip";
         s.SlideshowSource ??= "view";
-        s.PhotosAtOnce = Math.Clamp(s.PhotosAtOnce, 1, Library.CollageShape.Max);
-        s.CollageSizes ??= new();
         if (double.IsNaN(s.WinWidth) || s.WinWidth < 720) s.WinWidth = 1360;
         if (double.IsNaN(s.WinHeight) || s.WinHeight < 480) s.WinHeight = 860;
     }

@@ -62,6 +62,9 @@ public partial class App : Application
         var people = new PeopleStore(IOPath.Combine(SettingsService.Folder, "people.json"));
         people.Load();
         PeopleStore.Current = people;
+        var collages = new CollageStore(IOPath.Combine(SettingsService.Folder, "collages.json"));
+        collages.Load();
+        CollageStore.Current = collages;
 
         var win = new MainWindow();
         MainWindow = win;

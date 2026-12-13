@@ -125,7 +125,6 @@ public partial class MainWindow
         ViewerPlayBtn.ToolTip = "Pause (Space)";
         ViewerPrevBtn.Visibility = Visibility.Hidden;
         ViewerNextBtn.Visibility = Visibility.Hidden;
-        LayoutCollage(); // no grab bars while it plays
         ScheduleSlide();
         UpdateCounter();
         Restart(_hideUiTimer);
@@ -149,7 +148,7 @@ public partial class MainWindow
     private TimeSpan PageLength()
     {
         var seconds = TimeSpan.FromSeconds(S.SlideshowSeconds);
-        if (!Collage && _viewPhoto?.IsVideo == true)
+        if (_viewPhoto?.IsVideo == true)
             return S.SlideshowVideos == "whole" ? TimeSpan.MaxValue : TimeSpan.FromSeconds(AppSettings.ClipSeconds);
         return seconds;
     }
@@ -170,23 +169,6 @@ public partial class MainWindow
         if (!_slideshow || !ViewerOpen) { _slideTimer.Stop(); return; }
         ViewerStep(1);
     }
-
-    /// <summary>A video in a collage started: make the page last long enough for it (all of it, or its first seconds).</summary>
-    private void SlideVideoOpened(MediaElement m)
-    {
-        if (!_slideshow || _slidePaused || _holding || !m.NaturalDuration.HasTimeSpan) return;
-        var length = m.NaturalDuration.TimeSpan;
-        if (S.SlideshowVideos == "clip") length = TimeSpan.FromSeconds(Math.Min(length.TotalSeconds, AppSettings.ClipSeconds));
-        var needed = _pageStart + length - DateTime.Now;
-        if (needed > _slideTimer.Interval - (DateTime.Now - _pageStart) && needed > TimeSpan.Zero)
-        {
-            _slideTimer.Stop();
-            _slideTimer.Interval = needed;
-            _slideTimer.Start();
-        }
-    }
-
-    private void SlideVideoEnded(MediaElement m) => m.Pause(); // stays on its last frame until the page moves on
 
     /// <summary>A video shown on its own finished.</summary>
     private void SlideshowVideoFinished()
@@ -246,13 +228,7 @@ public partial class MainWindow
     private void UpdateCounter()
     {
         if (_viewList.Count == 0) return;
-        string text;
-        if (Collage && _page.Count > 0)
-        {
-            int last = Math.Min(_viewList.Count, _viewIndex + _page.Count);
-            text = _page.Count == 1 ? $"{_viewIndex + 1:N0} of {_viewList.Count:N0}" : $"{_viewIndex + 1:N0}–{last:N0} of {_viewList.Count:N0}";
-        }
-        else text = $"{_viewIndex + 1:N0} of {_viewList.Count:N0}";
+        string text = $"{_viewIndex + 1:N0} of {_viewList.Count:N0}";
         if (_slideshow && _holding) text += "   ·   Holding";
         else if (_slideshow && _slidePaused) text += "   ·   Paused";
         ViewerCounter.Text = text;

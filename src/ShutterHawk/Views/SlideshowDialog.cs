@@ -18,7 +18,6 @@ public sealed class SlideshowDialog : Window
     private readonly ComboBox _which = new() { MinWidth = 300, Margin = new Thickness(0, 8, 0, 0) };
     private readonly ComboBox _order = Combo(("oldest", "Oldest first"), ("newest", "Newest first"), ("shuffle", "Shuffle"));
     private readonly ComboBox _seconds = Combo(("2", "2 seconds"), ("3", "3 seconds"), ("5", "5 seconds"), ("8", "8 seconds"), ("12", "12 seconds"), ("20", "20 seconds"), ("30", "30 seconds"), ("60", "1 minute"));
-    private readonly ComboBox _atOnce = Combo(Enumerable.Range(1, 10).Select(n => (n.ToString(), n == 1 ? "One at a time" : $"{n} at once (a collage)")).ToArray());
     private readonly ComboBox _videos = Combo(("none", "Leave them out"), ("clip", $"Play the first {AppSettings.ClipSeconds} seconds"), ("whole", "Play them all the way through"));
     private readonly CheckBox _loop = new() { Content = "Start again at the end", Margin = new Thickness(0, 14, 0, 0) };
     private readonly TextBlock _count = new() { Margin = new Thickness(0, 6, 0, 0) };
@@ -79,14 +78,12 @@ public sealed class SlideshowDialog : Window
             _seconds.Items.Add(new ComboBoxItem { Content = $"{S.SlideshowSeconds} seconds", Tag = S.SlideshowSeconds.ToString() });
             Select(_seconds, S.SlideshowSeconds.ToString());
         }
-        Select(_atOnce, S.PhotosAtOnce.ToString());
         Select(_videos, S.SlideshowVideos);
         _loop.IsChecked = S.SlideshowLoop;
         _videos.SelectionChanged += (_, _) => UpdateCount();
 
         panel.Children.Add(Row("Order", _order, 18));
         panel.Children.Add(Row("Each for", _seconds));
-        panel.Children.Add(Row("On screen", _atOnce));
         panel.Children.Add(Row("Videos", _videos));
         panel.Children.Add(_loop);
 
@@ -146,7 +143,6 @@ public sealed class SlideshowDialog : Window
         S.SlideshowSource = ChosenSource;
         S.SlideshowOrder = Tag(_order);
         S.SlideshowSeconds = int.Parse(Tag(_seconds));
-        S.PhotosAtOnce = int.Parse(Tag(_atOnce));
         S.SlideshowVideos = Tag(_videos);
         S.SlideshowLoop = _loop.IsChecked == true;
         SettingsService.Save();

@@ -8,7 +8,7 @@ using ShutterHawk.Views;
 
 namespace ShutterHawk;
 
-public enum LibraryView { Photos, Videos, Favorites, Recent, Albums, Album, Folder, Locked, Trash, Settings, Places, Place, OnThisDay, People, Person }
+public enum LibraryView { Photos, Videos, Favorites, Recent, Albums, Album, Folder, Locked, Trash, Settings, Places, Place, OnThisDay, People, Person, Collages }
 public enum TimelineZoom { Years, Months, Days }
 
 public partial class MainWindow : Window
@@ -91,6 +91,7 @@ public partial class MainWindow : Window
         Lib.Changed += OnLibraryChanged;
         InitPeople();
         InitSlideshow();
+        InitCollages();
         SettingsService.Changed += OnSettingsChanged;
         InfoToggle.IsChecked = S.ShowInfoPanel;
         ShortcutsText.Text =
@@ -269,6 +270,7 @@ public partial class MainWindow : Window
             "recent" => LibraryView.Recent,
             "places" => LibraryView.Places,
             "people" => LibraryView.People,
+            "collages" => LibraryView.Collages,
             "onthisday" => LibraryView.OnThisDay,
             "albums" => LibraryView.Albums,
             "trash" => LibraryView.Trash,
@@ -292,6 +294,7 @@ public partial class MainWindow : Window
                 LibraryView.Recent => NavRecent,
                 LibraryView.Places or LibraryView.Place => NavPlaces,
                 LibraryView.People or LibraryView.Person => NavPeople,
+                LibraryView.Collages => NavCollages,
                 LibraryView.OnThisDay => NavOnThisDay,
                 LibraryView.Albums => NavAlbums,
                 LibraryView.Trash => NavTrash,
@@ -303,7 +306,7 @@ public partial class MainWindow : Window
             if (target != null) target.IsChecked = true;
             else
             {
-                foreach (var r in new[] { NavPhotos, NavVideos, NavFavorites, NavRecent, NavPeople, NavPlaces, NavOnThisDay, NavAlbums, NavLocked, NavTrash, NavSettings }) r.IsChecked = false;
+                foreach (var r in new[] { NavPhotos, NavVideos, NavFavorites, NavRecent, NavPeople, NavCollages, NavPlaces, NavOnThisDay, NavAlbums, NavLocked, NavTrash, NavSettings }) r.IsChecked = false;
                 foreach (var r in AlbumNav.Children.OfType<RadioButton>().Concat(FolderNav.Children.OfType<RadioButton>())) r.IsChecked = false;
             }
         }
@@ -345,6 +348,7 @@ public partial class MainWindow : Window
         }
         else PlacesHost.Visibility = Visibility.Collapsed;
         ShowPeopleHost(view == LibraryView.People);
+        ShowCollagesHost(view == LibraryView.Collages);
         GateError.Visibility = Visibility.Collapsed;
         GatePassword.Clear();
         ApplyInfoPanelVisibility();
@@ -384,14 +388,14 @@ public partial class MainWindow : Window
             UpdateSelectionUi();
             return;
         }
-        if (_view == LibraryView.People)
+        if (_view is LibraryView.People or LibraryView.Collages)
         {
             Timeline.Visibility = Visibility.Collapsed;
             EmptyState.Visibility = Visibility.Collapsed;
             Banner.Visibility = Visibility.Collapsed;
             _flat = new();
             _indexOf.Clear();
-            _peoplePage?.Refresh();
+            if (_view == LibraryView.People) _peoplePage?.Refresh(); else _collagesPage?.Refresh();
             UpdateHeader();
             UpdateSelectionUi();
             return;
@@ -584,7 +588,7 @@ public partial class MainWindow : Window
     /// <summary>Search, zoom and slideshow only show where they make sense (not on the lock screen, settings or the album grid).</summary>
     private void UpdateHeaderControls()
     {
-        bool timeline = _view is not (LibraryView.Albums or LibraryView.Settings or LibraryView.Places or LibraryView.People);
+        bool timeline = _view is not (LibraryView.Albums or LibraryView.Settings or LibraryView.Places or LibraryView.People or LibraryView.Collages);
         bool gated = _view == LibraryView.Locked && !Vault.IsUnlocked;
         ZoomBox.Visibility = timeline && _view != LibraryView.Locked ? Visibility.Visible : Visibility.Collapsed;
         SlideshowBtn.Visibility = timeline && !gated ? Visibility.Visible : Visibility.Collapsed;
@@ -758,6 +762,7 @@ public partial class MainWindow : Window
                 title = "Places"; sub = placed == 0 ? "" : $"{items(placed)} with a location · drag to move, scroll to zoom, click a pin to see its photos"; break;
             case LibraryView.Place: title = _placeName ?? "Place"; sub = items(n); break;
             case LibraryView.People: (title, sub) = PeopleHeader(); break;
+            case LibraryView.Collages: (title, sub) = CollagesHeader(); break;
             case LibraryView.Person:
                 var person = PeopleStore.Current?.GetPerson(_personId);
                 title = string.IsNullOrEmpty(person?.Name) ? "Who's this?" : person.Name; sub = items(n); break;
@@ -777,7 +782,7 @@ public partial class MainWindow : Window
             default: title = "Photos"; sub = photos(n); break;
         }
         var q = SearchBox.Text.Trim();
-        if (q.Length > 0 && _view is not (LibraryView.Albums or LibraryView.Settings or LibraryView.People)) sub = $"{photos(n)} match “{q}”";
+        if (q.Length > 0 && _view is not (LibraryView.Albums or LibraryView.Settings or LibraryView.People or LibraryView.Collages)) sub = $"{photos(n)} match “{q}”";
         if (Lib.Folders.Count == 0 && _view is LibraryView.Photos or LibraryView.Recent or LibraryView.Favorites) sub = "";
         TitleText.Text = title;
         SubtitleText.Text = sub;
