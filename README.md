@@ -31,7 +31,8 @@ Neither needs .NET installed.
 | **Albums** | A photo can be in any number of albums. Drag photos onto an album in the sidebar, or use **Add to album**. Pick any photo as the cover. |
 | **Trash** | Deleted photos wait in Trash. Emptying it moves the files to the Windows Recycle Bin. |
 | **Viewer** | Full window, zoom (mouse wheel or double-click) and pan, next/previous, rotate, favorite, edit in your photo editor, copy, open with. |
-| **Slideshow** | Of everything, an album or a selection, oldest first, with crossfades. |
+| **Slideshow** | Choose what to show (what's on screen, a selection, everything, Favorites, an album, a folder or a person), the order (oldest, newest, shuffle), speed, looping and videos. While it plays: Space pauses, hold Shift to stay on one, + and − change the speed. The screen stays awake. |
+| **Collages** | The viewer and slideshows can show up to 10 photos and videos at once. Drag the borders to resize them, change any of them to another photo, or open one on its own. |
 | **Import** | From a camera card, phone or folder. Copies into date folders (`2026\2026-10-14`), skips photos you already have and can clear the card afterwards. Or drop files and folders on the window. |
 | **Videos** | Videos in your folders get their own **Videos** section, apart from your photos. Tiles show the length; the viewer plays them (play/pause, seek, mute). |
 | **People** | Faces in your photos, grouped by who they are. Name someone once and search for them; **Not them** and **Same person as** fix mistakes. Found on your PC (see below). |
@@ -104,11 +105,11 @@ JPEG, PNG, GIF, BMP, TIFF, WebP, JPEG XR and ICO work out of the box. HEIC/HEIF 
 | Ctrl+F | Search |
 | Ctrl+I | Import |
 | Ctrl+R | Rescan folders |
-| F5 | Slideshow |
+| F5 | Slideshow (choose what and how) |
 | Space / M | Play or pause / mute (in the viewer, for videos) |
 | I | Show or hide the details panel |
 
-In the viewer: Left/Right, + and − to zoom, 0 to fit, Space for the slideshow, Esc to go back.
+In the viewer: Left/Right, + and − to zoom, 0 to fit, Ctrl+1 to Ctrl+0 for 1 to 10 photos at once (G for the menu), Space for the slideshow, Esc to go back. In a slideshow: Space pauses, hold Shift to stay, + and − for speed, F favorite, R rotate, I info.
 
 ## ShutterHawk for Android
 

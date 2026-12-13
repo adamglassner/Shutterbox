@@ -113,7 +113,7 @@ public partial class MainWindow
         HideCollage();
         // Locked items can't be edited in place (they're shared as temporary decrypted copies); videos don't zoom
         ViewerEditBtn.Visibility = p.IsLocked ? Visibility.Collapsed : Visibility.Visible;
-        ViewerFavBtn.Visibility = ViewerShareBtn.Visibility = Visibility.Visible;
+        ViewerFavBtn.Visibility = ViewerShareBtn.Visibility = ViewerTrashBtn.Visibility = Visibility.Visible;
         var still = p.IsVideo ? Visibility.Collapsed : Visibility.Visible;
         ViewerZoomInBtn.Visibility = ViewerZoomOutBtn.Visibility = ViewerRotateBtn.Visibility = still;
 
@@ -174,7 +174,7 @@ public partial class MainWindow
         if (!Collage) return;
         var page = _page.Count > 0 ? _page : PageAt(_viewIndex);
         ViewerEditBtn.Visibility = ViewerFavBtn.Visibility = ViewerShareBtn.Visibility = Visibility.Collapsed;
-        ViewerZoomInBtn.Visibility = ViewerZoomOutBtn.Visibility = ViewerRotateBtn.Visibility = Visibility.Collapsed;
+        ViewerZoomInBtn.Visibility = ViewerZoomOutBtn.Visibility = ViewerRotateBtn.Visibility = ViewerTrashBtn.Visibility = Visibility.Collapsed;
         ViewerTitle.Text = page.Count == 1 ? page[0].FileName : $"{page.Count} photos and videos";
         if (page.Count > 0)
         {

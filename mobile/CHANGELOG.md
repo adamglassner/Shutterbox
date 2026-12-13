@@ -1,5 +1,11 @@
 # ShutterHawk for Android
 
+## 0.8.0
+
+- **Slideshows, your way:** choose what to show (what you were looking at, the ones you selected, all photos and videos, Favorites, an album, a folder or a person), the order (oldest, newest or shuffle), how long each stays up, whether to start again at the end, and videos (leave out, first 10 seconds, or all the way through). Remembered for next time.
+- **While it plays:** tap for controls, swipe to step, press and hold to stay on one, − and + change the speed, favorite, rotate and info buttons (and the same keys as on Windows with a keyboard). The screen stays on, and a panic lock closes it at once.
+- **Collages:** the viewer and slideshows can show up to 10 photos and videos at once (the grid button at the top of the viewer). Drag the borders between them to resize them, hold one to show a different photo there or open it on its own. Videos in a collage play muted. Select 2 to 10 and choose **View together** from ⋯.
+
 ## 0.7.0
 
 - **Shutterbox is now ShutterHawk**, to match the other Bytehawk Studio apps. It updates over Shutterbox as usual and keeps everything: your library, albums, People and Locked album. In the share menu it's now "Lock with ShutterHawk", and imports go to DCIM/ShutterHawk. Locked album folders called "Shutterbox Locked album" still open.

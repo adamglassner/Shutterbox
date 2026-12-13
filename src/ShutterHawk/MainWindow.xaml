@@ -586,7 +586,7 @@
                         <Button x:Name="ViewerShareBtn" Style="{StaticResource ViewerButton}" Content="&#xE72D;" Click="ViewerShare_Click" ToolTip="Share"/>
                         <Button x:Name="ViewerLayoutBtn" Style="{StaticResource ViewerButton}" Content="&#xF0E2;" Click="ViewerLayout_Click" ToolTip="Photos at once: one, or a collage of up to 10 (G)"/>
                         <Button x:Name="ViewerPlayBtn" Style="{StaticResource ViewerButton}" Content="&#xE768;" Click="ViewerPlay_Click" ToolTip="Slideshow (Space)"/>
-                        <Button Style="{StaticResource ViewerButton}" Content="&#xE74D;" Click="ViewerTrash_Click" ToolTip="Move to Trash (Delete)"/>
+                        <Button x:Name="ViewerTrashBtn" Style="{StaticResource ViewerButton}" Content="&#xE74D;" Click="ViewerTrash_Click" ToolTip="Move to Trash (Delete)"/>
                     </StackPanel>
                     <StackPanel VerticalAlignment="Center" Margin="12,0">
                         <TextBlock x:Name="ViewerTitle" Foreground="{DynamicResource ViewerText}" FontWeight="SemiBold" FontSize="14.5" TextTrimming="CharacterEllipsis"/>

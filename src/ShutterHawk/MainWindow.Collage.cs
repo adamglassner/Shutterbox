@@ -137,7 +137,11 @@ public partial class MainWindow
             _collageVideos.Add(m);
             m.Play();
         }
-        else if (p.IsVideo)
+        else if (p.Unreadable)
+        {
+            grid.Children.Add(new TextBlock { Text = "\uE783", FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 28, Foreground = Brushes.White, Opacity = 0.6, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, ToolTip = $"Windows can't show {p.FileName}" });
+        }
+        if (p.IsVideo && (p.IsLocked || !File.Exists(p.Path)))
         {
             grid.Children.Add(new TextBlock { Text = "", FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 30, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.85 });
         }

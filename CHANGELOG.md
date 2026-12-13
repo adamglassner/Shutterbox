@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- **Slideshows, your way.** Press **F5** (or the slideshow button) to choose what to show: what's on screen, the photos you selected, all photos and videos, Favorites, an album, a folder or a person. Then pick the order (oldest first, newest first or shuffle), how long each one stays up, whether to start again at the end, and what to do with videos (leave them out, play the first 10 seconds, or play them all the way through). ShutterHawk remembers your choices.
+- **While a slideshow plays:** ← and → step, **Space** pauses, hold **Shift** (or the mouse button) to stay on one, **+** and **−** change the speed, **F** favorite, **R** rotate, **I** keeps the info on screen, **Esc** stops. The screen doesn't go to sleep, and the panic key (Ctrl+Alt+L) closes it at once.
+- **Collages:** the viewer and slideshows can show up to 10 photos and videos at once (the new button at the top of the viewer, or Ctrl+2 to Ctrl+0). Drag the borders between them to make any of them bigger or smaller (ShutterHawk remembers your sizes), use ⇄ on a photo to show a different one there, or double-click one to open it on its own. Videos in a collage play muted. Select 2 to 10 photos and right-click → **View together** to see just those.
+
 ## 0.7.0
 
 - **Shutterbox is now ShutterHawk**, to match the other Bytehawk Studio apps. Same app, same features: your library, albums, tags, People and Locked album come along on their own (the first time it starts, ShutterHawk moves %APPDATA%\Shutterbox to %APPDATA%\ShutterHawk). The program is now ShutterHawk.exe and the right-click entry in File Explorer is "Lock with ShutterHawk". Locked album folders called "Shutterbox Locked album" still open, and Windows Hello keeps working.

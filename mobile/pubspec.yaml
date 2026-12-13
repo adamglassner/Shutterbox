@@ -2,7 +2,7 @@
 name: shutterbox
 description: ShutterHawk for Android — your photos and videos, albums, search, slideshows and an encrypted Locked album. A Bytehawk Studio app.
 publish_to: none
-version: 0.7.0+5
+version: 0.8.0+6
 
 environment:
   sdk: ^3.5.0
