@@ -1227,7 +1227,7 @@ public partial class MainWindow
             CloseViewer();
 
             // a selection, together
-            OpenCollage(list.Take(3).ToList());
+            OpenCollage(list.Where(p => !p.Unreadable).Take(3).ToList());
             AreEqual(3, CollagePage.Count, "three you selected, together");
             Assert(CollageLayout.Columns, "one big and two small");
             CloseViewer();

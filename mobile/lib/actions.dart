@@ -107,10 +107,12 @@ class Actions2 {
     toast(context, n == 0 ? 'Already in ${a.name}' : 'Added $n to ${a.name}');
   }
 
-  static Future<void> slideshow(BuildContext context, List<Item> items) async {
-    final photos = items.where((i) => !i.isVideo).toList()..sort((a, b) => a.taken.compareTo(b.taken));
-    if (photos.isEmpty) return toast(context, 'There are no photos for a slideshow (videos are skipped).');
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SlideshowScreen(items: photos), fullscreenDialog: true));
+  /// Asks what to show and how ([items] is what you were looking at), then plays it.
+  static Future<void> slideshow(BuildContext context, List<Item> items, {String? label, String? preferred}) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => SlideshowOptionsScreen(these: items, theseLabel: label, preferred: preferred),
+      fullscreenDialog: true,
+    ));
   }
 
   /// Copy to Locked album or Move to Locked album, optionally into one of its albums.

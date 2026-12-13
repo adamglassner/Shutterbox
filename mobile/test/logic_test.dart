@@ -6,7 +6,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shutterbox/library.dart';
 import 'package:shutterbox/models.dart';
+import 'package:shutterbox/screens/collage.dart';
 import 'package:shutterbox/screens/places.dart';
+import 'package:shutterbox/screens/slideshow.dart';
 import 'package:shutterbox/settings.dart';
 import 'package:shutterbox/updater.dart';
 import 'package:shutterbox/version.dart';
@@ -14,6 +16,57 @@ import 'package:shutterbox/version.dart';
 import 'fake_source.dart';
 
 void main() {
+  group('slideshows and collages', () {
+    test('every collage layout fills the screen, wide or tall', () {
+      for (var n = 1; n <= CollageShape.max; n++) {
+        for (final (w, h) in [(1600.0, 900.0), (900.0, 1600.0)]) {
+          final r = CollageShape.standard(n).rects(w, h);
+          expect(r.length, n);
+          expect(r.fold<double>(0, (a, x) => a + x.width * x.height), closeTo(1, 1e-9));
+        }
+      }
+      expect(CollageShape.standard(3).columns, isTrue, reason: 'one big and two small');
+    });
+
+    test('dragging a border resizes, within limits, and is remembered', () {
+      final s = CollageShape.standard(4);
+      s.moveLineBorder(0, 0.2);
+      expect(s.rects(1600, 900)[0].height, closeTo(0.7, 1e-9));
+      s.moveCellBorder(0, 0, -5);
+      expect(s.rects(1600, 900)[0].width, closeTo(CollageShape.minShare, 1e-9));
+      final back = CollageShape.load(s.save(), 4);
+      expect(back.rects(1600, 900), s.rects(1600, 900));
+      expect(CollageShape.load('nonsense', 5).count, 5);
+      expect(CollageShape.load(s.save(), 6).count, 6, reason: 'sizes for another count are ignored');
+      // the Windows app writes the same JSON
+      final windows = CollageShape.load('{"Columns":false,"Lines":[0.7,0.3],"Cells":[[0.5,0.5],[0.25,0.75]]}', 4);
+      expect(windows.rects(1600, 900)[3].width, closeTo(0.75, 1e-9));
+    });
+
+    test('order, videos and stepping', () {
+      final f = FakeSource();
+      final items = f.sample();
+      final photos = prepareSlideshow(items, order: 'oldest', videos: 'none');
+      expect(photos.any((i) => i.isVideo), isFalse);
+      expect(prepareSlideshow(items, order: 'oldest', videos: 'clip').length, items.length);
+      for (var k = 1; k < photos.length; k++) {
+        expect(!photos[k].taken.isBefore(photos[k - 1].taken), isTrue);
+      }
+      final newest = prepareSlideshow(items, order: 'newest', videos: 'clip');
+      expect(newest.first.taken.isAfter(newest.last.taken), isTrue);
+      final shuffled = prepareSlideshow(items, order: 'shuffle', videos: 'clip');
+      expect(shuffled.map((i) => i.id).toSet(), items.map((i) => i.id).toSet());
+
+      expect(nextPage(0, 1, 1, 3, loop: true), 1);
+      expect(nextPage(2, 1, 1, 3, loop: true), 0, reason: 'loops');
+      expect(nextPage(2, 1, 1, 3, loop: false), isNull, reason: 'or stops');
+      expect(nextPage(0, 1, 6, 20, loop: true), 6, reason: 'a screenful at a time');
+      expect(nextPage(18, 1, 6, 20, loop: true), 0);
+      expect(nextPage(0, -1, 6, 20, loop: true), 18, reason: 'back from the start: the last screenful');
+      expect(nextPage(3, -1, 6, 20, loop: true), 0);
+    });
+  });
+
   test('dates in file names', () {
     expect(dateFromName('IMG_20261014_091230.jpg'), DateTime(2026, 10, 14, 9, 12, 30));
     expect(dateFromName('PXL_20260704_164500123.mp4'), DateTime(2026, 7, 4, 16, 45, 0));

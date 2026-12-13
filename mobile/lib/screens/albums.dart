@@ -132,7 +132,7 @@ class AlbumsTab extends StatelessWidget {
         final name = await askText(context, 'Rename album', initial: a.name, action: 'Rename');
         if (name != null) lib.renameAlbum(a, name);
       case 'show':
-        await Actions2.slideshow(context, lib.inAlbum(a));
+        await Actions2.slideshow(context, lib.inAlbum(a), preferred: 'album:${a.id}');
       case 'delete':
         if (await confirm(context, 'Delete "${a.name}"?', 'Only the album is deleted. Its photos and videos stay in your library.', action: 'Delete', danger: true)) {
           lib.deleteAlbum(a);

@@ -111,10 +111,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onSelectionChanged: (v) => s.update((x) => x.groupBy = v.first),
             ),
           ),
+          const SectionTitle('Slideshow and collages'),
           _Labeled(
-            'Slideshow: ${s.slideshowSeconds} seconds a photo',
-            Slider(value: s.slideshowSeconds.toDouble(), min: 2, max: 15, divisions: 13, onChanged: (v) => s.update((x) => x.slideshowSeconds = v.round())),
+            s.slideshowSeconds >= 60 ? 'Each one for a minute' : 'Each one for ${s.slideshowSeconds} seconds',
+            Slider(value: s.slideshowSeconds.toDouble().clamp(2, 60), min: 2, max: 60, divisions: 58, onChanged: (v) => s.update((x) => x.slideshowSeconds = v.round())),
           ),
+          ListTile(
+            title: const Text('Order'),
+            trailing: DropdownButton<String>(
+              value: s.slideshowOrder,
+              items: const [
+                DropdownMenuItem(value: 'oldest', child: Text('Oldest first')),
+                DropdownMenuItem(value: 'newest', child: Text('Newest first')),
+                DropdownMenuItem(value: 'shuffle', child: Text('Shuffle')),
+              ],
+              onChanged: (v) => s.update((x) => x.slideshowOrder = v ?? 'oldest'),
+            ),
+          ),
+          ListTile(
+            title: const Text('Videos'),
+            trailing: DropdownButton<String>(
+              value: s.slideshowVideos,
+              items: const [
+                DropdownMenuItem(value: 'none', child: Text('Leave them out')),
+                DropdownMenuItem(value: 'clip', child: Text('First 10 seconds')),
+                DropdownMenuItem(value: 'whole', child: Text('All the way through')),
+              ],
+              onChanged: (v) => s.update((x) => x.slideshowVideos = v ?? 'clip'),
+            ),
+          ),
+          ListTile(
+            title: const Text('On screen'),
+            subtitle: const Text('In the viewer and slideshows. In a collage, drag the borders to resize and hold a photo to change it.'),
+            trailing: DropdownButton<int>(
+              value: s.photosAtOnce,
+              items: [for (var n = 1; n <= 10; n++) DropdownMenuItem(value: n, child: Text(n == 1 ? 'One at a time' : '$n at once'))],
+              onChanged: (v) => s.update((x) => x.photosAtOnce = v ?? 1),
+            ),
+          ),
+          SwitchListTile(title: const Text('Start again at the end'), value: s.slideshowLoop, onChanged: (v) => s.update((x) => x.slideshowLoop = v)),
           const SectionTitle('Library'),
           ListTile(
             leading: const Icon(Icons.folder_outlined),

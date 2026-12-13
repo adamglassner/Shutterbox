@@ -28,6 +28,8 @@ import 'package:shutterbox/vault/vault.dart';
 import 'package:shutterbox/screens/people.dart';
 import 'package:shutterbox/vision/people.dart';
 
+import 'package:shutterbox/screens/slideshow.dart';
+
 import 'fake_source.dart';
 import 'people_fixture.dart';
 import 'fonts.dart';
@@ -199,4 +201,10 @@ void main() {
         push(c, CollectionScreen(kind: CollectionKind.person, personId: eileen.id));
       }));
   testWidgets('search things', (t) => shot(t, '23-search-cat', people: true, then: (c, app) async => push(c, const SearchScreen(initial: 'cat'))));
+  testWidgets('slideshow options', (t) => shot(t, '24-slideshow-options', then: (c, app) async => push(c, SlideshowOptionsScreen(these: app.library.photos))));
+  testWidgets('collage', (t) => shot(t, '25-collage', then: (c, app) async {
+        app.settings.photosAtOnce = 6;
+        ViewerScreen.open(c, app.library.photos, app.library.photos.first).ignore();
+      }));
+  testWidgets('collage of ten', (t) => shot(t, '26-collage-ten', then: (c, app) async => ViewerScreen.open(c, app.library.photos, app.library.photos.first, atOnce: 10).ignore()));
 }

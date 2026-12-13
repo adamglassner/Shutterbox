@@ -263,7 +263,10 @@ List<Widget> libraryActions(BuildContext context, Selection selection, List<Item
           case 'left':
             lib.rotate(sel(), -90);
           case 'show':
-            Actions2.slideshow(context, sel());
+            Actions2.slideshow(context, sel(), label: 'The ${sel().length} you selected');
+          case 'together':
+            final list = sel();
+            ViewerScreen.open(context, list, list.first, atOnce: list.length);
           case 'extra':
             extra?.call();
         }
@@ -274,6 +277,8 @@ List<Widget> libraryActions(BuildContext context, Selection selection, List<Item
         const PopupMenuItem(value: 'right', child: ListTile(leading: Icon(Icons.rotate_right), title: Text('Rotate right'))),
         const PopupMenuItem(value: 'left', child: ListTile(leading: Icon(Icons.rotate_left), title: Text('Rotate left'))),
         const PopupMenuItem(value: 'show', child: ListTile(leading: Icon(Icons.slideshow_outlined), title: Text('Slideshow'))),
+        if (selection.count >= 2 && selection.count <= 10)
+          const PopupMenuItem(value: 'together', child: ListTile(leading: Icon(Icons.grid_view), title: Text('View together (collage)'))),
       ],
       child: ActionButton(icon: Icons.more_horiz, label: 'More', onPressed: null, passive: !none),
     ),
