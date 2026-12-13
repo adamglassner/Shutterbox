@@ -14,6 +14,7 @@ import 'screens/home.dart';
 import 'settings.dart';
 import 'theme.dart';
 import 'updater.dart';
+import 'collages.dart';
 import 'vault/vault.dart';
 import 'vision/analyzer.dart';
 import 'vision/people.dart';
@@ -47,6 +48,11 @@ Future<void> main() async {
     final people = PeopleStore(words, file: File('${support.path}/people.json'));
     await people.load();
     app.attachPeople(people, Analyzer(library: library, people: people, vision: Vision(NativeVisionEngine()), settings: settings));
+  } catch (_) {}
+  try {
+    final collages = CollageStore(file: File('${support.path}/collages.json'));
+    await collages.load();
+    app.collages = collages;
   } catch (_) {}
   runApp(ShutterHawkApp(app: app));
   unawaited(_start(app));

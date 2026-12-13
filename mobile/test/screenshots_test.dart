@@ -28,6 +28,8 @@ import 'package:shutterbox/vault/vault.dart';
 import 'package:shutterbox/screens/people.dart';
 import 'package:shutterbox/vision/people.dart';
 
+import 'package:shutterbox/collages.dart';
+import 'package:shutterbox/screens/collage_editor.dart';
 import 'package:shutterbox/screens/slideshow.dart';
 
 import 'fake_source.dart';
@@ -202,9 +204,32 @@ void main() {
       }));
   testWidgets('search things', (t) => shot(t, '23-search-cat', people: true, then: (c, app) async => push(c, const SearchScreen(initial: 'cat'))));
   testWidgets('slideshow options', (t) => shot(t, '24-slideshow-options', then: (c, app) async => push(c, SlideshowOptionsScreen(these: app.library.photos))));
-  testWidgets('collage', (t) => shot(t, '25-collage', then: (c, app) async {
-        app.settings.photosAtOnce = 6;
-        ViewerScreen.open(c, app.library.photos, app.library.photos.first).ignore();
+  testWidgets('collage editor', (t) => shot(t, '25-collage', then: (c, app) async {
+        final items = app.library.photos.take(5).toList();
+        final doc = CollageDoc(name: 'Summer', aspect: 3 / 4);
+        for (final i in items) {
+          doc.add(i.id, itemAspect(i));
+        }
+        doc.tidy((id) => itemAspect(app.library.byIdFast(id)));
+        // make it look arranged by hand: one bigger, turned and on top
+        final p = doc.pieces[1];
+        p
+          ..w *= 1.5
+          ..h *= 1.5
+          ..x -= 0.05
+          ..angle = -7;
+        doc.toFront(p);
+        await app.collages.put(doc);
+        push(c, CollageEditorScreen(id: doc.id));
       }));
-  testWidgets('collage of ten', (t) => shot(t, '26-collage-ten', then: (c, app) async => ViewerScreen.open(c, app.library.photos, app.library.photos.first, atOnce: 10).ignore()));
+  testWidgets('collages', (t) => shot(t, '26-collages', tab: 2, then: (c, app) async {
+        for (final (name, n) in [('Summer', 5), ('Beach day', 3), ('Mountains', 7)]) {
+          final doc = CollageDoc(name: name, aspect: 3 / 4);
+          for (final i in app.library.photos.skip(n).take(n)) {
+            doc.add(i.id, itemAspect(i));
+          }
+          await app.collages.put(doc);
+        }
+        push(c, const CollagesScreen());
+      }));
 }

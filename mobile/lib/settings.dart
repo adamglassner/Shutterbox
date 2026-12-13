@@ -36,11 +36,6 @@ class Settings extends ChangeNotifier {
   /// What the last slideshow showed: 'these', 'all', 'favorites', 'album:id', 'folder:id' or 'person:id'.
   String slideshowSource = 'these';
 
-  /// How many photos and videos the viewer and slideshows show at once (1 to 10): more than one is a collage.
-  int photosAtOnce = 1;
-
-  /// Your sizes for each collage (by how many it shows), as you dragged the borders.
-  Map<String, String> collageSizes = {};
 
   /// The phone's folders to show; null means all of them.
   List<String>? folders;
@@ -87,8 +82,6 @@ class Settings extends ChangeNotifier {
         'slideshowLoop': slideshowLoop,
         'slideshowVideos': slideshowVideos,
         'slideshowSource': slideshowSource,
-        'photosAtOnce': photosAtOnce,
-        'collageSizes': collageSizes,
         'folders': folders,
         'lockedFolder': lockedFolder,
         'lastUpdateCheck': lastUpdateCheck,
@@ -114,8 +107,6 @@ class Settings extends ChangeNotifier {
     slideshowLoop = j['slideshowLoop'] != false;
     slideshowVideos = const {'none', 'clip', 'whole'}.contains(j['slideshowVideos']) ? j['slideshowVideos'] as String : 'clip';
     slideshowSource = j['slideshowSource'] as String? ?? 'these';
-    photosAtOnce = ((j['photosAtOnce'] as num?)?.toInt() ?? 1).clamp(1, 10);
-    collageSizes = {for (final e in (j['collageSizes'] as Map? ?? const {}).entries) '${e.key}': '${e.value}'};
     folders = (j['folders'] as List?)?.map((e) => '$e').toList();
     lockedFolder = j['lockedFolder'] as String?;
     lastUpdateCheck = '${j['lastUpdateCheck'] ?? ''}';

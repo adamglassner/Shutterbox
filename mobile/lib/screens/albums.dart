@@ -6,6 +6,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'home.dart';
+import 'collage_editor.dart';
 import 'people.dart';
 import 'places.dart';
 import 'viewer.dart';
@@ -56,6 +57,14 @@ class AlbumsTab extends StatelessWidget {
                           count: app.people!.list((id) => lib.byIdFast(id) != null && !lib.isTrashed(lib.byIdFast(id)!)).length,
                           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PeopleScreen()))),
                     ),
+                  ListenableBuilder(
+                    listenable: app.collages,
+                    builder: (context, _) => _QuickTile(
+                        icon: Icons.dashboard_customize_outlined,
+                        label: 'Collages',
+                        count: app.collages.all.length,
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CollagesScreen()))),
+                  ),
                   _QuickTile(
                       icon: Icons.place_outlined,
                       label: 'Places',

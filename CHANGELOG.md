@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- **Collages are their own thing now**, under **Collages** in the sidebar. A collage is a page you arrange however you like: drag photos anywhere, resize them from their corners (or with the mouse wheel), turn them with the round handle, and put one on top of another. Click a photo to bring it to the front; its little toolbar changes it to another photo, moves it forward or back, straightens it, makes it fill the page or removes it. **Add photos**, **Tidy up** (an even grid again), the page's **Shape** (wide, standard, square, portrait, tall), **Background** colour and the gaps around photos. **Ctrl+Z** undoes and **Ctrl+Y** redoes. Everything is saved as you go, and **Save as picture** makes a PNG or JPEG.
+- Start one from a selection (right-click → **Make a collage**), from the viewer (**C**, or the new button at the top), or with **New collage**. Videos in a collage play muted. Locked album items can't go in a collage.
+- Slideshows and the viewer are one photo at a time again (collages aren't part of them any more).
+
 ## 0.8.0
 
 - **Slideshows, your way.** Press **F5** (or the slideshow button) to choose what to show: what's on screen, the photos you selected, all photos and videos, Favorites, an album, a folder or a person. Then pick the order (oldest first, newest first or shuffle), how long each one stays up, whether to start again at the end, and what to do with videos (leave them out, play the first 10 seconds, or play them all the way through). ShutterHawk remembers your choices.

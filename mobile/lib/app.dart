@@ -13,6 +13,7 @@ import 'models.dart';
 import 'settings.dart';
 import 'updater.dart';
 import 'vault/vault.dart';
+import 'collages.dart';
 import 'vision/analyzer.dart';
 import 'vision/people.dart';
 
@@ -92,6 +93,9 @@ class AppState {
       _tilt = null;
     }
   }
+
+  /// Your collages (replaced by the saved ones at startup).
+  CollageStore collages = CollageStore();
 
   /// People and what's in each photo (null where the models aren't available, as in tests).
   PeopleStore? people;

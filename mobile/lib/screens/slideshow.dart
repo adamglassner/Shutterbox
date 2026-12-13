@@ -12,7 +12,6 @@ import '../native.dart';
 import '../settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
-import 'collage.dart';
 
 /// Puts a slideshow's items in order and leaves out what shouldn't be in it (the same rules as the Windows app).
 List<Item> prepareSlideshow(Iterable<Item> items, {required String order, required String videos}) {
@@ -55,13 +54,12 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
   int _i = 0;
   Timer? _timer;
   bool _paused = false, _holding = false, _controls = false, _info = false, _ended = false;
-  late int _atOnce;
+  static const _atOnce = 1;
   final _focus = FocusNode();
   AppState? _app;
 
   Settings get _s => AppScope.read(context).settings;
   List<Item> get _page => widget.items.sublist(_i, min(_i + _atOnce, widget.items.length));
-  bool get _collage => _atOnce > 1;
 
   @override
   void initState() {
@@ -70,7 +68,6 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
     Native.keepScreenOn(true);
     _app = AppScope.read(context);
     _app!.panics.addListener(_panic);
-    _atOnce = _app!.settings.photosAtOnce;
     WidgetsBinding.instance.addPostFrameCallback((_) => _schedule());
   }
 
@@ -91,7 +88,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
   /// How long this screenful stays up; null means until its video ends.
   Duration? get _length {
     final page = _page;
-    if (!_collage && page.isNotEmpty && page.first.isVideo) {
+    if (page.isNotEmpty && page.first.isVideo) {
       return _s.slideshowVideos == 'whole' ? null : const Duration(seconds: Settings.clipSeconds);
     }
     return Duration(seconds: _s.slideshowSeconds);
@@ -125,7 +122,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
     // load the next screenful ahead of time
     final ahead = nextPage(_i, 1, _atOnce, widget.items.length, loop: true) ?? 0;
     for (final it in widget.items.skip(ahead).take(_atOnce)) {
-      if (!it.isVideo) precacheImage(_collage ? app.thumbnail(it, 1024) : app.full(it), context).ignore();
+      if (!it.isVideo) precacheImage(app.full(it), context).ignore();
     }
     _schedule();
   }
@@ -159,7 +156,6 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
   }
 
   Future<void> _favorite() async {
-    if (_collage) return toast(context, 'Favorites and rotating are for one photo at a time.');
     final app = AppScope.read(context);
     final i = _page.first;
     if (i.locked) {
@@ -171,7 +167,6 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
   }
 
   Future<void> _rotate() async {
-    if (_collage) return toast(context, 'Favorites and rotating are for one photo at a time.');
     final app = AppScope.read(context);
     final i = _page.first;
     if (i.locked) {
@@ -217,7 +212,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
   String get _counter {
     final n = widget.items.length;
     final page = _page;
-    var t = page.length > 1 ? '${_i + 1}–${_i + page.length} of $n' : '${_i + 1} of $n';
+    var t = '${_i + 1} of $n';
     if (_holding) {
       t += '  ·  Holding';
     } else if (_ended) {
@@ -235,14 +230,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
     final page = _page;
     final first = page.first;
     final Widget stage;
-    if (_collage) {
-      stage = CollageView(
-        key: ValueKey('page:$_i:$_atOnce'),
-        items: page,
-        shape: CollageShape.load(_s.collageSizes['${page.length}'], page.length),
-        editable: false,
-      );
-    } else if (first.isVideo) {
+    if (first.isVideo) {
       stage = _SlideVideo(key: ValueKey('v:${first.id}:$_i'), item: first, onEnded: () {
         if (_s.slideshowVideos == 'whole' && !_paused && !_holding) _go(1);
       }, onFailed: () {
@@ -255,7 +243,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
         child: Image(image: app.full(first), fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, __, ___) => const SizedBox()),
       );
     }
-    final fav = !_collage && app.isFavorite(first);
+    final fav = app.isFavorite(first);
     final showControls = _controls || _info;
     return Focus(
       focusNode: _focus,
@@ -281,9 +269,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
                   decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xAA000000), Color(0x00000000)])),
                   padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 16, 24),
                   child: Text(
-                    _collage
-                        ? '${page.length} photos and videos  ·  ${formatDay(page.map((x) => x.taken).reduce((a, b) => a.isBefore(b) ? a : b))}'
-                        : '${formatDay(first.taken)}  ·  ${formatTime(first.taken)}  ·  ${first.name}',
+                    '${formatDay(first.taken)}  ·  ${formatTime(first.taken)}  ·  ${first.name}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, shadows: [Shadow(blurRadius: 6)]),
@@ -314,8 +300,8 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
                         _btn(Icons.skip_next, 'Next', () => _go(1)),
                         _btn(Icons.remove, 'Slower', () => _speed(-1)),
                         _btn(Icons.add, 'Faster', () => _speed(1)),
-                        if (!_collage) _btn(fav ? Icons.favorite : Icons.favorite_border, 'Favorite', _favorite, color: fav ? const Color(0xFFFF7A7A) : Colors.white),
-                        if (!_collage && !first.isVideo) _btn(Icons.rotate_right, 'Rotate', _rotate),
+                        _btn(fav ? Icons.favorite : Icons.favorite_border, 'Favorite', _favorite, color: fav ? const Color(0xFFFF7A7A) : Colors.white),
+                        if (!first.isVideo) _btn(Icons.rotate_right, 'Rotate', _rotate),
                         _btn(_info ? Icons.info : Icons.info_outline, _info ? 'Hide info' : 'Keep info on screen', () => setState(() => _info = !_info)),
                       ]),
                     ]),
@@ -549,14 +535,6 @@ class _SlideshowOptionsScreenState extends State<SlideshowOptionsScreen> {
           ListTile(
             title: Text(s.slideshowSeconds >= 60 ? 'Each one for a minute' : 'Each one for ${s.slideshowSeconds} seconds'),
             subtitle: Slider(value: s.slideshowSeconds.toDouble().clamp(2, 60), min: 2, max: 60, divisions: 58, onChanged: (v) => s.update((x) => x.slideshowSeconds = v.round())),
-          ),
-          ListTile(
-            title: const Text('On screen'),
-            trailing: DropdownButton<int>(
-              value: s.photosAtOnce,
-              items: [for (var n = 1; n <= CollageShape.max; n++) DropdownMenuItem(value: n, child: Text(n == 1 ? 'One at a time' : '$n at once'))],
-              onChanged: (v) => s.update((x) => x.photosAtOnce = v ?? 1),
-            ),
           ),
           ListTile(
             title: const Text('Videos'),

@@ -1,9 +1,12 @@
 import 'dart:convert';
+import 'dart:math';
+import 'dart:ui' show Color;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shutterbox/collages.dart';
 import 'package:shutterbox/library.dart';
 import 'package:shutterbox/models.dart';
 import 'package:shutterbox/screens/collage.dart';
@@ -41,6 +44,49 @@ void main() {
       // the Windows app writes the same JSON
       final windows = CollageShape.load('{"Columns":false,"Lines":[0.7,0.3],"Cells":[[0.5,0.5],[0.25,0.75]]}', 4);
       expect(windows.rects(1600, 900)[3].width, closeTo(0.75, 1e-9));
+    });
+
+    test('collages: placing, tidying, layering, saving', () async {
+      final doc = CollageDoc(aspect: 16 / 9);
+      final first = doc.add('a', 1.5);
+      expect(first.h, closeTo(first.w * doc.aspect / 1.5, 1e-9), reason: 'a photo keeps its shape');
+      for (var i = 0; i < 6; i++) {
+        doc.add('p$i', i.isEven ? 1.5 : 0.75);
+      }
+      doc.tidy((id) => id.startsWith('p') && int.parse(id.substring(1)).isOdd ? 0.75 : 1.5);
+      for (final p in doc.pieces) {
+        expect(p.x >= -1e-9 && p.y >= -1e-9 && p.x + p.w <= 1 + 1e-9 && p.y + p.h <= 1 + 1e-9, isTrue, reason: 'on the page');
+      }
+      for (var i = 0; i < doc.pieces.length; i++) {
+        for (var j = i + 1; j < doc.pieces.length; j++) {
+          final a = doc.pieces[i], b = doc.pieces[j];
+          final ow = min(a.x + a.w, b.x + b.w) - max(a.x, b.x), oh = min(a.y + a.h, b.y + b.h) - max(a.y, b.y);
+          expect(ow <= 1e-9 || oh <= 1e-9, isTrue, reason: 'tidy doesn\'t overlap');
+        }
+      }
+      doc.toFront(first);
+      expect(doc.pieces.last, first);
+      doc.toBack(first);
+      expect(doc.pieces.first, first);
+      first
+        ..x = 5
+        ..y = -5
+        ..w = 0
+        ..angle = 90;
+      doc.clamp(first);
+      expect(first.x < 1 && first.y + first.h > 0 && first.w >= CollageDoc.minSize && first.angle == 45, isTrue);
+
+      // saved and loaded, in the same JSON as the Windows app
+      final dir = Directory.systemTemp.createTempSync('sb-collages-');
+      final store = CollageStore(file: File('${dir.path}/collages.json'));
+      await store.put(doc);
+      final back = CollageStore(file: File('${dir.path}/collages.json'));
+      await back.load();
+      expect(back.get(doc.id)!.pieces.length, doc.pieces.length);
+      expect(back.newName(), 'Collage 2');
+      final windows = CollageDoc.fromJson(jsonDecode('{"Id":"abc","Name":"From PC","Created":"2026-12-13T14:51:00.1234567","Modified":"2026-12-13T14:52:00","Aspect":1.7777,"Background":"#FFFFFF","Border":0.006,"Pieces":[{"Photo":"x","X":0.1,"Y":0.2,"W":0.3,"H":0.4,"Angle":-6}]}') as Map<String, dynamic>);
+      expect(windows.pieces.single.angle, -6);
+      expect(windows.color, const Color(0xFFFFFFFF));
     });
 
     test('order, videos and stepping', () {

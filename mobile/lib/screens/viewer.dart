@@ -10,26 +10,23 @@ import '../app.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../vault/vault.dart';
-import 'collage.dart';
+import 'collage_editor.dart';
 import 'details.dart';
 import 'locked.dart';
 
 /// Full screen: swipe between photos and videos, pinch or double-tap to zoom, play videos.
 class ViewerScreen extends StatefulWidget {
-  const ViewerScreen({super.key, required this.items, required this.index, this.album, this.lockedAlbum, this.inTrash = false, this.atOnce});
+  const ViewerScreen({super.key, required this.items, required this.index, this.album, this.lockedAlbum, this.inTrash = false});
   final List<Item> items;
-
-  /// Show this many at once (a collage), instead of what you chose last time.
-  final int? atOnce;
   final int index;
   final Album? album;
   final VaultAlbum? lockedAlbum;
   final bool inTrash;
 
-  static Future<void> open(BuildContext context, List<Item> all, Item item, {Album? album, VaultAlbum? lockedAlbum, bool inTrash = false, int? atOnce}) {
+  static Future<void> open(BuildContext context, List<Item> all, Item item, {Album? album, VaultAlbum? lockedAlbum, bool inTrash = false}) {
     final i = all.indexOf(item);
     return Navigator.of(context).push(PageRouteBuilder<void>(
-      pageBuilder: (_, __, ___) => ViewerScreen(items: List.of(all), index: i < 0 ? 0 : i, album: album, lockedAlbum: lockedAlbum, inTrash: inTrash, atOnce: atOnce),
+      pageBuilder: (_, __, ___) => ViewerScreen(items: List.of(all), index: i < 0 ? 0 : i, album: album, lockedAlbum: lockedAlbum, inTrash: inTrash),
       transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
       transitionDuration: const Duration(milliseconds: 180),
     ));
@@ -41,12 +38,8 @@ class ViewerScreen extends StatefulWidget {
 
 class _ViewerScreenState extends State<ViewerScreen> {
   late final List<Item> _items = widget.items;
-  late PageController _pages = PageController(initialPage: _atOnce > 1 ? widget.index ~/ _atOnce : widget.index);
-  late int _atOnce = (widget.atOnce ?? AppScope.read(context).settings.photosAtOnce).clamp(1, CollageShape.max);
-  late int _index = _atOnce > 1 ? widget.index ~/ _atOnce * _atOnce : widget.index;
-
-  /// Tiles you changed to a different photo on this screenful (by position in the list).
-  final _replaced = <int, Item>{};
+  late final _pages = PageController(initialPage: widget.index);
+  late int _index = widget.index;
   bool _chrome = true;
   bool _zoomed = false;
 
@@ -62,64 +55,6 @@ class _ViewerScreenState extends State<ViewerScreen> {
   void dispose() {
     _pages.dispose();
     super.dispose();
-  }
-
-  bool get _collage => _atOnce > 1;
-
-  List<Item> _pageAt(int start) => [
-        for (var k = start; k < start + _atOnce && k < _items.length; k++) _replaced[k] ?? _items[k],
-      ];
-
-  /// One at a time, or 2 to 10 as a collage (remembered).
-  void _setAtOnce(int n) {
-    final app = AppScope.read(context);
-    app.settings.update((s) => s.photosAtOnce = n);
-    final old = _pages;
-    setState(() {
-      _atOnce = n;
-      _replaced.clear();
-      if (n > 1) _index = _index ~/ n * n;
-      _pages = PageController(initialPage: n > 1 ? _index ~/ n : _index);
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
-  }
-
-  Future<void> _chooseAtOnce() async {
-    final n = await askPhotosAtOnce(context, _atOnce);
-    if (n == null || !mounted) return;
-    if (n == -1) {
-      final count = _pageAt(_index).length;
-      AppScope.read(context).settings.update((s) => s.collageSizes.remove('$count'));
-      setState(() {});
-      return;
-    }
-    _setAtOnce(n);
-  }
-
-  /// Tap a tile: open it on its own.
-  void _openTile(int k) {
-    final item = _pageAt(_index)[k];
-    final i = _items.indexOf(item);
-    if (i < 0) return;
-    setState(() => _index = i);
-    _setAtOnce(1);
-  }
-
-  /// Press and hold a tile: show a different photo there, or open it.
-  Future<void> _tileMenu(int k) async {
-    final v = await showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(leading: const Icon(Icons.swap_horiz), title: const Text('Show a different photo here'), onTap: () => Navigator.pop(ctx, 'swap')),
-          ListTile(leading: const Icon(Icons.open_in_full), title: const Text('Open this one on its own'), onTap: () => Navigator.pop(ctx, 'open')),
-        ]),
-      ),
-    );
-    if (!mounted || v == null) return;
-    if (v == 'open') return _openTile(k);
-    final picked = await pickPhoto(context, _items, current: _pageAt(_index)[k]);
-    if (picked != null && mounted) setState(() => _replaced[_index + k] = picked);
   }
 
   /// Takes the current item out of the viewer (deleted, locked, restored…).
@@ -220,35 +155,6 @@ class _ViewerScreenState extends State<ViewerScreen> {
         return Scaffold(
           backgroundColor: Colors.black,
           body: Stack(children: [
-            if (_collage)
-              PageView.builder(
-                controller: _pages,
-                itemCount: (_items.length + _atOnce - 1) ~/ _atOnce,
-                onPageChanged: (n) => setState(() {
-                  _index = n * _atOnce;
-                  _replaced.clear();
-                  app.touch();
-                }),
-                itemBuilder: (context, n) {
-                  final page = _pageAt(n * _atOnce);
-                  final key = '${page.length}';
-                  final shape = CollageShape.load(app.settings.collageSizes[key], page.length);
-                  return SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 56),
-                      child: CollageView(
-                        key: ValueKey('collage:$n:$_atOnce:${_replaced.length}'),
-                        items: page,
-                        shape: shape,
-                        onShapeChanged: () => app.settings.update((x) => x.collageSizes[key] = shape.save()),
-                        onTap: _openTile,
-                        onLongPress: _tileMenu,
-                      ),
-                    ),
-                  );
-                },
-              )
-            else
             PageView.builder(
               controller: _pages,
               physics: _zoomed ? const NeverScrollableScrollPhysics() : const PageScrollPhysics(),
@@ -272,9 +178,6 @@ class _ViewerScreenState extends State<ViewerScreen> {
                       );
               },
             ),
-            if (_collage)
-              Column(children: [_collageBar()])
-            else
             AnimatedOpacity(
               opacity: _chrome ? 1 : 0,
               duration: const Duration(milliseconds: 160),
@@ -293,35 +196,6 @@ class _ViewerScreenState extends State<ViewerScreen> {
     );
   }
 
-  /// The top bar for a collage: how many, when, and the "at once" button.
-  Widget _collageBar() {
-    final page = _pageAt(_index);
-    final first = page.map((x) => x.taken).reduce((a, b) => a.isBefore(b) ? a : b);
-    final last = page.map((x) => x.taken).reduce((a, b) => a.isAfter(b) ? a : b);
-    final when = formatDay(first) == formatDay(last) ? formatDay(first) : '${formatDay(first)} – ${formatDay(last)}';
-    return Container(
-      color: const Color(0xCC000000),
-      child: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: 56,
-          child: Row(children: [
-            const BackButton(color: Colors.white),
-            Expanded(
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${page.length} photos and videos  ·  ${_index + 1}–${_index + page.length} of ${_items.length}',
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
-                Text('$when  ·  drag the borders to resize, hold a photo to change it', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-              ]),
-            ),
-            IconButton(tooltip: 'Photos at once', color: Colors.white, icon: const Icon(Icons.grid_view), onPressed: _chooseAtOnce),
-            IconButton(tooltip: 'Slideshow', color: Colors.white, icon: const Icon(Icons.slideshow_outlined), onPressed: () => Actions2.slideshow(context, _items)),
-          ]),
-        ),
-      ),
-    );
-  }
-
   Widget _topBar(Item i) => Container(
         decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xAA000000), Color(0x00000000)])),
         child: SafeArea(
@@ -334,7 +208,12 @@ class _ViewerScreenState extends State<ViewerScreen> {
                 Text('${formatTime(i.taken)}  ·  ${i.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
               ]),
             ),
-            IconButton(tooltip: 'Photos at once', color: Colors.white, icon: const Icon(Icons.grid_view), onPressed: _chooseAtOnce),
+            IconButton(
+              tooltip: 'Make a collage',
+              color: Colors.white,
+              icon: const Icon(Icons.dashboard_customize_outlined),
+              onPressed: i.locked ? null : () => newCollage(context, _items.skip(_index).take(4).toList()),
+            ),
             IconButton(tooltip: 'Details', color: Colors.white, icon: const Icon(Icons.info_outline), onPressed: () => DetailsSheet.show(context, i)),
             IconButton(tooltip: 'More', color: Colors.white, icon: const Icon(Icons.more_vert), onPressed: _more),
           ]),

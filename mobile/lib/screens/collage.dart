@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
@@ -8,8 +7,8 @@ import 'package:video_player/video_player.dart';
 import '../app.dart';
 import '../models.dart';
 
-/// How a collage of up to 10 photos is laid out: lines (rows, or columns) of cells, each with a size you change by
-/// dragging the borders between them. The same model as the Windows app's (Library/Collage.cs).
+/// An even layout for up to 10 photos (rows, or columns, of cells): what Tidy up arranges a collage into.
+/// The same model as the Windows app's (Library/Collage.cs).
 class CollageShape {
   CollageShape({required this.columns, required this.lines, required this.cells});
 
@@ -87,105 +86,6 @@ class CollageShape {
     } catch (_) {
       return CollageShape.standard(count);
     }
-  }
-}
-
-/// Several photos and videos at once. Drag the borders to resize (when [editable]); tap a tile, or long-press it for
-/// more. Videos play muted, over and over.
-class CollageView extends StatefulWidget {
-  const CollageView({super.key, required this.items, required this.shape, this.editable = true, this.onShapeChanged, this.onTap, this.onLongPress});
-  final List<Item> items;
-  final CollageShape shape;
-  final bool editable;
-  final VoidCallback? onShapeChanged;
-  final void Function(int index)? onTap;
-  final void Function(int index)? onLongPress;
-
-  @override
-  State<CollageView> createState() => _CollageViewState();
-}
-
-class _CollageViewState extends State<CollageView> {
-  static const gap = 4.0, pad = 8.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final w = max(10.0, c.maxWidth - 2 * pad), h = max(10.0, c.maxHeight - 2 * pad);
-      final shape = widget.shape;
-      final rects = shape.rects(w, h);
-      final children = <Widget>[];
-      for (var i = 0; i < widget.items.length && i < rects.length; i++) {
-        final r = rects[i];
-        children.add(Positioned(
-          left: pad + r.left * w + gap / 2,
-          top: pad + r.top * h + gap / 2,
-          width: max(1, r.width * w - gap),
-          height: max(1, r.height * h - gap),
-          child: GestureDetector(
-            onTap: widget.onTap == null ? null : () => widget.onTap!(i),
-            onLongPress: widget.onLongPress == null ? null : () => widget.onLongPress!(i),
-            child: ClipRRect(borderRadius: BorderRadius.circular(6), child: CollageTile(key: ValueKey('${widget.items[i].id}:$i'), item: widget.items[i])),
-          ),
-        ));
-      }
-      if (widget.editable) children.addAll(_handles(shape, w, h, rects));
-      return Stack(children: children);
-    });
-  }
-
-  /// Grab bars on the borders between tiles.
-  List<Widget> _handles(CollageShape shape, double w, double h, List<Rect> rects) {
-    final out = <Widget>[];
-    final rows = shape.rowsOn(w, h);
-    final lineTotal = shape.lines.fold(0.0, (a, b) => a + b);
-    var first = 0;
-    var at = 0.0;
-    for (var l = 0; l < shape.lines.length; l++) {
-      final size = shape.lines[l] / lineTotal;
-      final count = shape.cells[l].length;
-      for (var c = 0; c < count - 1; c++) {
-        final r = rects[first + c];
-        final line = l, cell = c;
-        out.add(rows
-            ? _bar(pad + r.right * w, pad + at * h, false, size * h, (d) => shape.moveCellBorder(line, cell, d / w))
-            : _bar(pad + at * w, pad + r.bottom * h, true, size * w, (d) => shape.moveCellBorder(line, cell, d / h)));
-      }
-      first += count;
-      at += size;
-      if (l < shape.lines.length - 1) {
-        final line = l;
-        out.add(rows
-            ? _bar(pad, pad + at * h, true, w, (d) => shape.moveLineBorder(line, d / h))
-            : _bar(pad + at * w, pad, false, h, (d) => shape.moveLineBorder(line, d / w)));
-      }
-    }
-    return out;
-  }
-
-  /// A bar centred on (x, y): across (dragged up and down) or upright (dragged sideways). A round grip shows where.
-  Widget _bar(double x, double y, bool across, double length, void Function(double delta) move) {
-    const thick = 28.0;
-    return Positioned(
-      left: across ? x : x - thick / 2,
-      top: across ? y - thick / 2 : y,
-      width: across ? length : thick,
-      height: across ? thick : length,
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onVerticalDragUpdate: across ? (d) => setState(() => move(d.delta.dy)) : null,
-        onHorizontalDragUpdate: across ? null : (d) => setState(() => move(d.delta.dx)),
-        onVerticalDragEnd: across ? (_) => widget.onShapeChanged?.call() : null,
-        onHorizontalDragEnd: across ? null : (_) => widget.onShapeChanged?.call(),
-        child: Center(
-          child: Container(
-            width: across ? 36 : 6,
-            height: across ? 6 : 36,
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(3), boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black54)]),
-          ),
-        ),
-      ),
-    );
   }
 }
 
@@ -282,24 +182,3 @@ Future<Item?> pickPhoto(BuildContext context, List<Item> items, {Item? current, 
     ),
   );
 }
-
-/// "Photos at once": one, or 2 to 10 as a collage. Returns the number, or -1 to make the sizes even again.
-Future<int?> askPhotosAtOnce(BuildContext context, int current) => showModalBottomSheet<int>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            for (var n = 1; n <= CollageShape.max; n++)
-              ListTile(
-                leading: Icon(n == 1 ? Icons.crop_original : Icons.grid_view),
-                title: Text(n == 1 ? 'One at a time' : '$n at once'),
-                trailing: n == current ? const Icon(Icons.check) : null,
-                onTap: () => Navigator.pop(ctx, n),
-              ),
-            if (current > 1) ListTile(leading: const Icon(Icons.restart_alt), title: const Text('Make them all the same size again'), onTap: () => Navigator.pop(ctx, -1)),
-          ]),
-        ),
-      ),
-    );

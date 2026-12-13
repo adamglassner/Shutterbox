@@ -83,16 +83,18 @@ public sealed class CollageEditor : Window
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
             sp.Children.Add(new TextBlock { Text = glyph, FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 15, VerticalAlignment = VerticalAlignment.Center });
             if (text != null) sp.Children.Add(new TextBlock { Text = text, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
-            var b = new Button { Content = sp, ToolTip = tip, Margin = new Thickness(0, 0, 6, 0), Height = 34, Padding = new Thickness(10, 0, 12, 0) };
+            var b = new Button { Content = sp, ToolTip = tip, Margin = new Thickness(0, 2, 6, 2), Height = 34, Padding = new Thickness(10, 0, 12, 0) };
             if (accent) b.Style = (Style)FindResource("AccentButton");
             b.Click += (_, _) => a();
             return b;
         }
-        var left = new StackPanel { Orientation = Orientation.Horizontal };
+        var left = new WrapPanel();
         left.Children.Add(B("", null, "Back to ShutterHawk (Esc)", Close));
         _name.Text = _doc.Name;
-        _name.Margin = new Thickness(6, 0, 12, 0);
-        _name.Height = 34;
+        _name.Margin = new Thickness(6, 2, 12, 2);
+        _name.Height = 36;
+        _name.FontSize = 14;
+        _name.Padding = new Thickness(8, 0, 8, 0);
         _name.ToolTip = "The collage's name";
         _name.LostFocus += (_, _) => Rename();
         _name.KeyDown += (_, e) => { if (e.Key == Key.Enter) { Rename(); Keyboard.Focus(_stage); } };
@@ -107,7 +109,7 @@ public sealed class CollageEditor : Window
         left.Children.Add(bg);
         left.Children.Add(B("", null, "Undo (Ctrl+Z)", Undo));
         left.Children.Add(B("", null, "Redo (Ctrl+Y)", Redo));
-        var right = new StackPanel { Orientation = Orientation.Horizontal };
+        var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
         right.Children.Add(B("", "Save as picture", "Save the collage as a PNG picture", SaveAsPicture));
         right.Children.Add(B("", null, "Delete this collage", DeleteCollage));
         DockPanel.SetDock(right, Dock.Right);
@@ -405,8 +407,8 @@ public sealed class CollageEditor : Window
             return b;
         }
         tools.Children.Add(T("", "Show a different photo here", () => ChangePhoto(p)));
-        tools.Children.Add(T("", "Bring forward (])", () => Change(() => _doc.ToFront(p))));
-        tools.Children.Add(T("", "Send back ([)", () => Change(() => _doc.ToBack(p))));
+        tools.Children.Add(T("\uE74A", "Bring forward (])", () => Change(() => _doc.ToFront(p))));
+        tools.Children.Add(T("\uE74B", "Send back ([)", () => Change(() => _doc.ToBack(p))));
         if (Math.Abs(p.Angle) > 0.01) tools.Children.Add(T("", "Straighten", () => Change(() => p.Angle = 0)));
         tools.Children.Add(T("", "Make it fill the page", () => Change(() => Fill(p))));
         tools.Children.Add(T("", "Remove from the collage (Delete)", () => Remove(p)));

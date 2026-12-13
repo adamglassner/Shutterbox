@@ -1,5 +1,11 @@
 # ShutterHawk for Android
 
+## 0.9.0
+
+- **Collages are their own thing now** (Albums → **Collages**). Arrange photos however you like on a page: drag one to move it, pinch to resize and turn it (or use its corners and round handle), and tap one to bring it to the front. The bar at the bottom changes it to another photo, sends it back, straightens it, makes it fill the page or removes it. Add photos, **Tidy up**, choose the page's shape, background and gaps, undo and redo. Saved as you go; **Save as picture** puts it in Pictures/ShutterHawk.
+- Start one from a selection (⋯ → **Make a collage**), from the viewer (the collage button at the top) or with **New collage**.
+- Slideshows and the viewer are one photo at a time again.
+
 ## 0.8.0
 
 - **Slideshows, your way:** choose what to show (what you were looking at, the ones you selected, all photos and videos, Favorites, an album, a folder or a person), the order (oldest, newest or shuffle), how long each stays up, whether to start again at the end, and videos (leave out, first 10 seconds, or all the way through). Remembered for next time.

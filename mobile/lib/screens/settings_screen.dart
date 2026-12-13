@@ -111,7 +111,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onSelectionChanged: (v) => s.update((x) => x.groupBy = v.first),
             ),
           ),
-          const SectionTitle('Slideshow and collages'),
+          const SectionTitle('Slideshow'),
           _Labeled(
             s.slideshowSeconds >= 60 ? 'Each one for a minute' : 'Each one for ${s.slideshowSeconds} seconds',
             Slider(value: s.slideshowSeconds.toDouble().clamp(2, 60), min: 2, max: 60, divisions: 58, onChanged: (v) => s.update((x) => x.slideshowSeconds = v.round())),
@@ -138,15 +138,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 DropdownMenuItem(value: 'whole', child: Text('All the way through')),
               ],
               onChanged: (v) => s.update((x) => x.slideshowVideos = v ?? 'clip'),
-            ),
-          ),
-          ListTile(
-            title: const Text('On screen'),
-            subtitle: const Text('In the viewer and slideshows. In a collage, drag the borders to resize and hold a photo to change it.'),
-            trailing: DropdownButton<int>(
-              value: s.photosAtOnce,
-              items: [for (var n = 1; n <= 10; n++) DropdownMenuItem(value: n, child: Text(n == 1 ? 'One at a time' : '$n at once'))],
-              onChanged: (v) => s.update((x) => x.photosAtOnce = v ?? 1),
             ),
           ),
           SwitchListTile(title: const Text('Start again at the end'), value: s.slideshowLoop, onChanged: (v) => s.update((x) => x.slideshowLoop = v)),

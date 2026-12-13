@@ -37,7 +37,7 @@ public sealed class CollagesPage : ScrollViewer
         sp.Children.Add(plus);
         var t = new TextBlock { Text = "New collage", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
         sp.Children.Add(t);
-        var hint = new TextBlock { Text = "Or select photos and right-click → Make a collage", FontSize = 12, Margin = new Thickness(0, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
+        var hint = new TextBlock { Text = "Or select photos and right-click → Make a collage", FontSize = 12, Margin = new Thickness(16, 4, 16, 0), HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
         hint.SetResourceReference(TextBlock.ForegroundProperty, "TextTertiary");
         sp.Children.Add(hint);
         b.Child = sp;
