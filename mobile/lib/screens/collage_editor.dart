@@ -50,9 +50,8 @@ class CollagePreview extends StatelessWidget {
       child: LayoutBuilder(builder: (context, c) {
         final pw = c.maxWidth, ph = c.maxHeight;
         return Container(
-          color: doc.color,
           clipBehavior: Clip.hardEdge,
-          decoration: const BoxDecoration(),
+          decoration: BoxDecoration(color: doc.color),
           child: Stack(children: [
             for (final p in doc.pieces)
               Positioned(
@@ -591,9 +590,8 @@ class CollageEditorState extends State<CollageEditorScreen> {
               child: RepaintBoundary(
                 key: _pageKey,
                 child: Container(
-                  color: doc.color,
                   clipBehavior: Clip.hardEdge,
-                  decoration: const BoxDecoration(),
+                  decoration: BoxDecoration(color: doc.color),
                   child: Stack(clipBehavior: Clip.hardEdge, children: [for (final piece in doc.pieces) _piece(piece)]),
                 ),
               ),
