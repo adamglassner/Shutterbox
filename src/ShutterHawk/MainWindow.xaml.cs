@@ -90,6 +90,7 @@ public partial class MainWindow : Window
         PreviewMouseDown += (_, _) => Vault.LastActivity = DateTime.Now;
         Lib.Changed += OnLibraryChanged;
         InitPeople();
+        InitSlideshow();
         SettingsService.Changed += OnSettingsChanged;
         InfoToggle.IsChecked = S.ShowInfoPanel;
         ShortcutsText.Text =
@@ -98,7 +99,7 @@ public partial class MainWindow : Window
             "Arrow keys  move   ·   Ctrl+A  select all\n" +
             "F  favorite   ·   R  rotate   ·   Delete  Trash\n" +
             "Ctrl+F  search   ·   Ctrl+I  import\n" +
-            "F5  slideshow   ·   I  details panel";
+            "F5  slideshow   ·   I  details panel   ·   select 2 to 10 and right-click to view them together";
         var pics = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
         AddPicturesText.Text = string.IsNullOrEmpty(pics) ? "Add my Pictures folder" : $"Add my Pictures folder ({ShortPath(pics)})";
         Loaded += OnLoaded;
@@ -1162,7 +1163,7 @@ public partial class MainWindow : Window
 
         if (ctrl && e.Key == Key.F) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; return; }
         if (ctrl && e.Key == Key.I) { Import_Click(null, null); e.Handled = true; return; }
-        if (e.Key == Key.F5) { StartSlideshow(); e.Handled = true; return; }
+        if (e.Key == Key.F5) { ShowSlideshowDialog(); e.Handled = true; return; }
         if (inText)
         {
             if (e.Key == Key.Escape)

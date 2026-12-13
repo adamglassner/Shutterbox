@@ -64,6 +64,11 @@ public partial class SettingsPage : UserControl
             ImportFolderBox.Text = S.ImportFolder;
             SlideBox.SelectedItem = SlideBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == S.SlideshowSeconds.ToString())
                                     ?? SlideBox.Items[1];
+            void Pick(ComboBox c, string tag) => c.SelectedItem = c.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == tag) ?? c.Items[0];
+            Pick(SlideOrderBox, S.SlideshowOrder);
+            Pick(SlideVideosBox, S.SlideshowVideos);
+            Pick(AtOnceBox, S.PhotosAtOnce.ToString());
+            SlideLoopBox.IsChecked = S.SlideshowLoop;
             VersionText.Text = "ShutterHawk " + AppInfo.Version;
             RefreshLocked();
             BuildFolders();
@@ -293,6 +298,16 @@ public partial class SettingsPage : UserControl
         PeopleStore.Current?.Save();
         Analyzer.Poke();
         Refresh();
+    }
+
+    private void SlideOptions_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        if (SlideOrderBox.SelectedItem is ComboBoxItem o) S.SlideshowOrder = (string)o.Tag;
+        if (SlideVideosBox.SelectedItem is ComboBoxItem v) S.SlideshowVideos = (string)v.Tag;
+        if (AtOnceBox.SelectedItem is ComboBoxItem a) S.PhotosAtOnce = int.Parse((string)a.Tag);
+        S.SlideshowLoop = SlideLoopBox.IsChecked == true;
+        SettingsService.Save();
     }
 
     private void SlideBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

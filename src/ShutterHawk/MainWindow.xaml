@@ -566,6 +566,7 @@
                 <MediaElement x:Name="ViewerVideo" LoadedBehavior="Manual" UnloadedBehavior="Manual" Stretch="Uniform" Margin="24,24,24,96"
                               Visibility="Collapsed" MediaOpened="ViewerVideo_MediaOpened" MediaEnded="ViewerVideo_MediaEnded" MediaFailed="ViewerVideo_MediaFailed"
                               MouseLeftButtonUp="ViewerVideo_Click"/>
+                <Canvas x:Name="ViewerCollage" Visibility="Collapsed" ClipToBounds="True"/>
                 <StackPanel x:Name="ViewerMessage" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420">
                     <TextBlock Text="&#xE783;" FontFamily="{StaticResource IconFont}" FontSize="36" Foreground="{DynamicResource ViewerTextSecondary}" HorizontalAlignment="Center"/>
                     <TextBlock x:Name="ViewerMessageText" Foreground="{DynamicResource ViewerText}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,12,0,0" FontSize="14"/>
@@ -583,6 +584,7 @@
                         <Button x:Name="ViewerRotateBtn" Style="{StaticResource ViewerButton}" Content="&#xE7AD;" Click="ViewerRotate_Click" ToolTip="Rotate (R)"/>
                         <Button x:Name="ViewerEditBtn" Style="{StaticResource ViewerButton}" Content="&#xE70F;" Click="ViewerEdit_Click" ToolTip="Edit in your photo editor"/>
                         <Button x:Name="ViewerShareBtn" Style="{StaticResource ViewerButton}" Content="&#xE72D;" Click="ViewerShare_Click" ToolTip="Share"/>
+                        <Button x:Name="ViewerLayoutBtn" Style="{StaticResource ViewerButton}" Content="&#xF0E2;" Click="ViewerLayout_Click" ToolTip="Photos at once: one, or a collage of up to 10 (G)"/>
                         <Button x:Name="ViewerPlayBtn" Style="{StaticResource ViewerButton}" Content="&#xE768;" Click="ViewerPlay_Click" ToolTip="Slideshow (Space)"/>
                         <Button Style="{StaticResource ViewerButton}" Content="&#xE74D;" Click="ViewerTrash_Click" ToolTip="Move to Trash (Delete)"/>
                     </StackPanel>

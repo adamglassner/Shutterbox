@@ -145,7 +145,7 @@ public partial class MainWindow
     {
         var m = NewMenu(target);
         Item(m, "", "Open", () => ShowView(LibraryView.Album, albumId: a.Id));
-        Item(m, "", "Slideshow", () => StartSlideshow(Lib.PhotosIn(a).OrderBy(p => p.Taken).ToList()), Lib.PhotosIn(a).Any());
+        Item(m, "", "Slideshow", () => ShowSlideshowDialog("album:" + a.Id), Lib.PhotosIn(a).Any());
         Item(m, "", "Rename…", () => RenameAlbum(a));
         m.Items.Add(new Separator());
         Item(m, "", "Delete album", () => DeleteAlbum(a));
@@ -241,7 +241,9 @@ public partial class MainWindow
             Item(m, "", "Show in File Explorer", () => Shell.ShowInExplorer(one.Path));
             Item(m, "", "Set as desktop background", () => ShowToast(Shell.SetWallpaper(one.Path) ? "Desktop background changed" : "Couldn't set the desktop background"));
         }
-        Item(m, "", "Slideshow", () => StartSlideshow(photos.Count > 1 ? photos : null), true, "F5");
+        Item(m, "", "Slideshow…", () => ShowSlideshowDialog(photos.Count > 1 ? "selected" : null), true, "F5");
+        if (photos.Count is >= 2 and <= CollageShape.Max)
+            Item(m, "\uF0E2", "View together (collage)", () => OpenCollage(photos));
         m.Items.Add(new Separator());
         FillLockMenu(m, photos);
         m.Items.Add(new Separator());

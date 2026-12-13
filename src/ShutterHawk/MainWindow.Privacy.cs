@@ -57,6 +57,7 @@ public partial class MainWindow
     /// <summary>Ctrl+Alt+L: lock, go back to Photos and hide ShutterHawk.</summary>
     public void Panic()
     {
+        if (ViewerOpen) CloseViewer(); // a slideshow or photo goes at once
         LockNow();
         if (_view == LibraryView.Locked) ShowView(LibraryView.Photos);
         WindowState = WindowState.Minimized;

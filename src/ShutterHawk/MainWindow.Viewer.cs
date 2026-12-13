@@ -29,8 +29,10 @@ public partial class MainWindow
     public double ViewerZoom => ViewerScale.ScaleX;
 
     /// <summary>Opens a photo, browsing through the photos currently shown (or a given list).</summary>
-    public void OpenViewer(Photo p, List<Photo> list = null)
+    public void OpenViewer(Photo p, List<Photo> list = null, bool keepAtOnce = false)
     {
+        if (!keepAtOnce) _atOnce = S.PhotosAtOnce;
+        _infoPinned = false;
         _viewList = list ?? _flat.Select(i => i.Photo).ToList();
         if (_viewList.Count == 0) return;
         _viewIndex = Math.Max(0, _viewList.IndexOf(p));
@@ -45,6 +47,7 @@ public partial class MainWindow
     {
         StopVideo();
         StopSlideshow();
+        HideCollage();
         _viewCts?.Cancel();
         ViewerLayer.Visibility = Visibility.Collapsed;
         ViewerImage.Source = null;
@@ -61,12 +64,25 @@ public partial class MainWindow
         Keyboard.Focus(this);
     }
 
+    /// <summary>On (or back) by one photo, or by a whole screenful in a collage. A slideshow starts again at the end, or stops.</summary>
     public void ViewerStep(int delta)
     {
-        if (_viewList.Count == 0) return;
-        int next = _viewIndex + delta;
-        if (_slideshow) next = (next + _viewList.Count) % _viewList.Count;
-        if (next < 0 || next >= _viewList.Count) return;
+        int count = _viewList.Count;
+        if (count == 0) return;
+        int step = Collage ? _atOnce : 1;
+        int next = _viewIndex + delta * step;
+        if (next >= count)
+        {
+            if (!_slideshow) return;
+            if (!S.SlideshowLoop) { StopSlideshow(); ShowToast("That's the end of the slideshow."); return; }
+            next = 0;
+        }
+        else if (next < 0)
+        {
+            if (_viewIndex > 0) next = 0;
+            else if (_slideshow && S.SlideshowLoop) next = (count - 1) / step * step;
+            else return;
+        }
         _viewIndex = next;
         ShowViewerPhoto(_slideshow);
     }
@@ -87,6 +103,14 @@ public partial class MainWindow
         _viewPhoto = p;
         _fullLoaded = false;
         ResetZoom();
+        if (Collage)
+        {
+            ShowCollage(crossfade, ct);
+            UpdateViewerHeader();
+            if (_slideshow) ScheduleSlide();
+            return;
+        }
+        HideCollage();
         // Locked items can't be edited in place (they're shared as temporary decrypted copies); videos don't zoom
         ViewerEditBtn.Visibility = p.IsLocked ? Visibility.Collapsed : Visibility.Visible;
         ViewerFavBtn.Visibility = ViewerShareBtn.Visibility = Visibility.Visible;
@@ -98,7 +122,7 @@ public partial class MainWindow
         if (!string.IsNullOrEmpty(p.CameraText)) parts.Add(p.CameraText);
         if (!string.IsNullOrEmpty(p.ExposureText)) parts.Add(p.ExposureText);
         ViewerSub.Text = string.Join("   ·   ", parts);
-        ViewerCounter.Text = $"{_viewIndex + 1:N0} of {_viewList.Count:N0}";
+        UpdateCounter();
         ViewerFavBtn.Content = p.Favorite ? "" : "";
         ViewerFavBtn.Foreground = p.Favorite ? (Brush)FindResource("Accent") : (Brush)FindResource("ViewerText");
         ViewerPrevBtn.Visibility = _slideshow || _viewIndex > 0 ? Visibility.Visible : Visibility.Hidden;
@@ -121,6 +145,7 @@ public partial class MainWindow
             ViewerImage.Opacity = 1;
         }
 
+        if (_slideshow) ScheduleSlide();
         if (p.IsVideo)
         {
             ShowVideo(p, ct);
@@ -141,6 +166,27 @@ public partial class MainWindow
             _ = LoadViewerImageAsync(p, ct);
         }
         PreloadNeighbors(ct);
+    }
+
+    /// <summary>The top bar for a collage: how many, and when they were taken. Photo buttons don't apply to several at once.</summary>
+    private void UpdateViewerHeader()
+    {
+        if (!Collage) return;
+        var page = _page.Count > 0 ? _page : PageAt(_viewIndex);
+        ViewerEditBtn.Visibility = ViewerFavBtn.Visibility = ViewerShareBtn.Visibility = Visibility.Collapsed;
+        ViewerZoomInBtn.Visibility = ViewerZoomOutBtn.Visibility = ViewerRotateBtn.Visibility = Visibility.Collapsed;
+        ViewerTitle.Text = page.Count == 1 ? page[0].FileName : $"{page.Count} photos and videos";
+        if (page.Count > 0)
+        {
+            var first = page.Min(x => x.Taken);
+            var last = page.Max(x => x.Taken);
+            ViewerSub.Text = first.Date == last.Date ? first.ToString("dddd, MMMM d, yyyy", CultureInfo.CurrentCulture)
+                : first.Year == last.Year ? $"{first.ToString("MMMM d", CultureInfo.CurrentCulture)} – {last.ToString("MMMM d, yyyy", CultureInfo.CurrentCulture)}"
+                : $"{first.ToString("MMMM d, yyyy", CultureInfo.CurrentCulture)} – {last.ToString("MMMM d, yyyy", CultureInfo.CurrentCulture)}";
+        }
+        ViewerPrevBtn.Visibility = !_slideshow && _viewIndex > 0 ? Visibility.Visible : Visibility.Hidden;
+        ViewerNextBtn.Visibility = !_slideshow && _viewIndex + _atOnce < _viewList.Count ? Visibility.Visible : Visibility.Hidden;
+        UpdateCounter();
     }
 
     private void SetViewerImage(BitmapSource img, Photo p)
@@ -294,7 +340,11 @@ public partial class MainWindow
         ViewerStage.ReleaseMouseCapture();
     }
 
-    private void ViewerStage_SizeChanged(object sender, SizeChangedEventArgs e) => ResetZoom();
+    private void ViewerStage_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        ResetZoom();
+        if (Collage) LayoutCollage();
+    }
 
     // ------------------------------------------------------------------ chrome and keys
 
@@ -313,7 +363,7 @@ public partial class MainWindow
 
     private void HideViewerChrome()
     {
-        if (!_slideshow || !ViewerOpen) return;
+        if (!_slideshow || !ViewerOpen || _infoPinned) return;
         ViewerTopBar.Visibility = Visibility.Collapsed;
         ViewerCounterBox.Visibility = Visibility.Collapsed;
         Mouse.OverrideCursor = Cursors.None;
@@ -327,14 +377,26 @@ public partial class MainWindow
             case Key.Escape:
                 if (_slideshow) StopSlideshow(); else CloseViewer();
                 break;
+            case >= Key.D0 and <= Key.D9 when Keyboard.Modifiers == ModifierKeys.Control:
+                SetPhotosAtOnce(e.Key == Key.D0 ? 10 : e.Key - Key.D0);
+                break;
+            case Key.G: ShowLayoutMenu(ViewerLayoutBtn); break;
+            case Key.LeftShift or Key.RightShift when _slideshow: BeginHold(); break;
+            case Key.I: ToggleViewerInfo(); break;
+            case Key.Space or Key.Pause when _slideshow: ToggleSlideshowPause(); break;
+            case Key.Add or Key.OemPlus when _slideshow: ChangeSlideSpeed(1); break;
+            case Key.Subtract or Key.OemMinus when _slideshow: ChangeSlideSpeed(-1); break;
+            case Key.F or Key.R or Key.Delete when Collage:
+                ShowToast("Double-click a photo to open it on its own first.");
+                break;
             case Key.Left: case Key.PageUp: case Key.Back: ViewerStep(-1); break;
             case Key.Right: case Key.PageDown: ViewerStep(1); break;
             case Key.Home: _viewIndex = 0; ShowViewerPhoto(false); break;
             case Key.End: _viewIndex = _viewList.Count - 1; ShowViewerPhoto(false); break;
-            case Key.Space when p?.IsVideo == true:
+            case Key.Space when p?.IsVideo == true && !Collage:
                 VideoPlay_Click(null, null);
                 break;
-            case Key.M when p?.IsVideo == true:
+            case Key.M when p?.IsVideo == true && !Collage:
                 VideoMute_Click(null, null);
                 break;
             case Key.Space: case Key.F5:
@@ -399,51 +461,8 @@ public partial class MainWindow
 
     // ------------------------------------------------------------------ slideshow
 
-    private void Slideshow_Click(object sender, RoutedEventArgs e) => StartSlideshow();
-    private void ViewerPlay_Click(object sender, RoutedEventArgs e) { if (_slideshow) StopSlideshow(); else StartSlideshowHere(); }
-
-    /// <summary>Plays the selected photos (or the whole view) from the start.</summary>
-    public void StartSlideshow(List<Photo> photos = null)
-    {
-        if (photos == null && _selected.Count > 1) photos = SelectedPhotos;
-        var list = photos ?? _flat.Select(i => i.Photo).ToList();
-        list = list.Where(p => !p.Unreadable && !p.IsVideo).ToList();
-        if (list.Count == 0) { ShowToast("There are no photos to show."); return; }
-        // A slideshow tells the story in order: oldest first
-        list = list.OrderBy(p => p.Taken).ToList();
-        OpenViewer(list[0], list);
-        StartSlideshowHere();
-    }
-
-    private void StartSlideshowHere()
-    {
-        if (_viewList.Count == 0) return;
-        _slideshow = true;
-        ResetZoom();
-        _slideTimer.Interval = TimeSpan.FromSeconds(S.SlideshowSeconds);
-        _slideTimer.Start();
-        ViewerPlayBtn.Content = "";
-        ViewerPrevBtn.Visibility = Visibility.Hidden;
-        ViewerNextBtn.Visibility = Visibility.Hidden;
-        Restart(_hideUiTimer);
-    }
-
-    public void StopSlideshow()
-    {
-        if (!_slideshow) return;
-        _slideshow = false;
-        _slideTimer.Stop();
-        _hideUiTimer.Stop();
-        ViewerPlayBtn.Content = "";
-        ShowViewerChrome();
-        if (ViewerOpen && _viewList.Count > 0) ShowViewerPhoto(false);
-    }
-
-    private void SlideshowTick()
-    {
-        if (!_slideshow || !ViewerOpen) { _slideTimer.Stop(); return; }
-        ViewerStep(1);
-    }
+    private void Slideshow_Click(object sender, RoutedEventArgs e) => ShowSlideshowDialog();
+    private void ViewerPlay_Click(object sender, RoutedEventArgs e) { if (_slideshow) ToggleSlideshowPause(); else StartSlideshowHere(); }
 
     // ------------------------------------------------------------------ video
 
@@ -558,6 +577,7 @@ public partial class MainWindow
 
     private void ViewerVideo_MediaEnded(object sender, RoutedEventArgs e)
     {
+        if (_slideshow) { SlideshowVideoFinished(); return; }
         ViewerVideo.Pause();
         ViewerVideo.Position = TimeSpan.Zero;
         _videoPlaying = false;
@@ -568,6 +588,7 @@ public partial class MainWindow
     {
         var p = _viewPhoto;
         if (p == null) return;
+        if (_slideshow) { _slideTimer.Stop(); _slideTimer.Interval = TimeSpan.FromSeconds(S.SlideshowSeconds); _slideTimer.Start(); }
         ShowVideoProblem(p, $"Windows can't play {p.FileName}.\nIt may need a video extension from the Microsoft Store (HEVC, AV1 or VP9), or the file may be damaged.");
     }
 

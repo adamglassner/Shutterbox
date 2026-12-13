@@ -457,8 +457,13 @@ public partial class MainWindow
             await Task.Delay(400);
             Shot("15-video-player");
             CloseViewer();
+            S.SlideshowVideos = "none";
             StartSlideshow(Lib.Photos.Where(p => !p.IsTrashed).ToList());
-            Assert(!_viewList.Any(p => p.IsVideo), "slideshows skip videos");
+            Assert(!_viewList.Any(p => p.IsVideo), "slideshows can leave videos out");
+            StopSlideshow();
+            S.SlideshowVideos = "clip";
+            StartSlideshow(Lib.Photos.Where(p => !p.IsTrashed).ToList());
+            Assert(_viewList.Any(p => p.IsVideo), "or put them in");
             StopSlideshow();
             CloseViewer();
             ShowView(LibraryView.Photos);
@@ -1086,6 +1091,148 @@ public partial class MainWindow
             Assert(_viewList.Zip(_viewList.Skip(1)).All(z => z.First.Taken <= z.Second.Taken), "oldest first");
             StopSlideshow();
             CloseViewer();
+            await Idle();
+        });
+
+        await Test("Slideshow options", async () =>
+        {
+            var some = Lib.Photos.Where(p => !p.IsTrashed && !p.IsVideo).Take(12).ToList();
+            var newest = PrepareSlideshow(some, "newest", "none");
+            Assert(newest.Zip(newest.Skip(1)).All(z => z.First.Taken >= z.Second.Taken), "newest first");
+            var shuffled = PrepareSlideshow(some, "shuffle", "none");
+            Assert(shuffled.Count == some.Count && shuffled.ToHashSet().SetEquals(some), "shuffle keeps every photo");
+
+            // what to show
+            var sources = SlideshowSources();
+            foreach (var key in new[] { "all", "favorites" }) Assert(sources.Any(x => x.Key == key), "can show " + key);
+            Assert(sources.Any(x => x.Key == "album:" + album.Id && x.Group == "An album"), "can show an album");
+            Assert(sources.Any(x => x.Key.StartsWith("folder:") && x.Count > 0), "can show a folder");
+            AreEqual(Lib.PhotosIn(album).Count(), SlideshowItems("album:" + album.Id).Count, "an album's photos");
+            var folder = sources.First(x => x.Key.StartsWith("folder:"));
+            AreEqual(folder.Count, SlideshowItems(folder.Key).Count, "a folder's photos");
+
+            // stop at the end, or start again
+            S.SlideshowLoop = false;
+            S.PhotosAtOnce = 1;
+            StartSlideshow(some.Take(3).ToList());
+            ViewerStep(1); ViewerStep(1);
+            Assert(SlideshowRunning, "still going on the last one");
+            ViewerStep(1);
+            Assert(!SlideshowRunning && ViewerOpen, "stops at the end when it doesn't loop");
+            CloseViewer();
+            S.SlideshowLoop = true;
+            StartSlideshow(some.Take(3).ToList());
+            ViewerStep(1); ViewerStep(1); ViewerStep(1);
+            Assert(SlideshowRunning && ViewerIndex == 0, "loops back to the start");
+
+            // pause, hold, speed, info
+            ToggleSlideshowPause();
+            Assert(SlideshowPaused && !_slideTimer.IsEnabled, "Space pauses");
+            Assert(ViewerCounter.Text.Contains("Paused"), "and says so");
+            ToggleSlideshowPause();
+            Assert(!SlideshowPaused && _slideTimer.IsEnabled, "and plays again");
+            BeginHold();
+            Assert(SlideshowHolding && !_slideTimer.IsEnabled, "holding stays on this one");
+            EndHold();
+            Assert(!SlideshowHolding && _slideTimer.IsEnabled, "letting go carries on");
+            S.SlideshowSeconds = 5;
+            ChangeSlideSpeed(1);
+            AreEqual(4, S.SlideshowSeconds, "+ is faster");
+            ChangeSlideSpeed(-1); ChangeSlideSpeed(-1);
+            AreEqual(6, S.SlideshowSeconds, "− is slower");
+            AreEqual(6.0, _slideTimer.Interval.TotalSeconds, "and takes effect at once");
+            S.SlideshowSeconds = 5;
+            ToggleViewerInfo();
+            HideViewerChrome();
+            Assert(ViewerTopBar.Visibility == Visibility.Visible, "I keeps the info on screen");
+            ToggleViewerInfo();
+
+            // panic lock closes it at once
+            Panic();
+            Assert(!ViewerOpen && !SlideshowRunning, "panic lock closes the slideshow");
+            WindowState = WindowState.Normal;
+            Activate();
+            await Idle();
+        });
+
+        await Test("Collage: several photos at once", async () =>
+        {
+            // every layout fills the screen, wide or tall
+            for (int n = 1; n <= CollageShape.Max; n++)
+                foreach (var (w, h) in new[] { (1600.0, 900.0), (900.0, 1600.0) })
+                {
+                    var rects = CollageShape.Default(n).Rects(w, h);
+                    AreEqual(n, rects.Count, $"{n} cells");
+                    Assert(Math.Abs(rects.Sum(r => r.Width * r.Height) - 1) < 1e-9, $"{n} cells fill the screen");
+                }
+            var shape = CollageShape.Default(4);
+            shape.MoveLineBorder(0, 0.2);
+            Assert(shape.Rects(1600, 900)[0].Height > 0.69, "dragging a border makes a row bigger");
+            shape.MoveCellBorder(0, 0, -5);
+            Assert(Math.Abs(shape.Rects(1600, 900)[0].Width - CollageShape.MinShare) < 1e-9, "but never too small");
+            var back = CollageShape.Load(shape.Save(), 4);
+            AreEqual(shape.Rects(1600, 900)[0], back.Rects(1600, 900)[0], "sizes are saved");
+            AreEqual(5, CollageShape.Load("nonsense", 5).Count, "a broken saved size falls back");
+
+            ShowView(LibraryView.Photos);
+            await Idle();
+            var list = _flat.Select(i => i.Photo).ToList();
+            S.PhotosAtOnce = 6;
+            OpenViewer(list[0], list);
+            await Idle();
+            Assert(ViewerCollage.Visibility == Visibility.Visible && ViewerImage.Source == null, "the viewer shows a collage");
+            AreEqual(6, CollagePage.Count, "six at once");
+            AreEqual(6, ViewerCollage.Children.OfType<Border>().Count(b => b.Tag is Photo), "six tiles");
+            Assert(ViewerCollage.Children.OfType<Border>().Any(b => "handle".Equals(b.Tag)), "with borders to drag");
+            Assert(ViewerCounter.Text.StartsWith("1–6 of"), "counter: " + ViewerCounter.Text);
+            ViewerStep(1);
+            AreEqual(6, ViewerIndex, "→ moves on a screenful");
+            AreEqual(list[6], CollagePage[0], "the next six");
+            ViewerStep(-1);
+            AreEqual(0, ViewerIndex, "← goes back");
+
+            // choose a different photo for a tile
+            var other = list[20];
+            SetTilePhoto(2, other);
+            AreEqual(other, CollagePage[2], "a tile shows the photo you chose");
+
+            // resize, remembered
+            CollageLayout.MoveLineBorder(0, 0.15);
+            SaveShape();
+            Assert(S.CollageSizes.ContainsKey("6"), "sizes remembered for six at once");
+            LayoutCollage();
+            var tiles = ViewerCollage.Children.OfType<Border>().Where(b => b.Tag is Photo).ToList();
+            Assert(tiles[0].Height > tiles[4].Height + 40, "the first row is taller now");
+            await WaitForThumbs(6);
+            await Task.Delay(500);
+            Shot("26-collage");
+            ResetCollageSizes();
+            Assert(!S.CollageSizes.ContainsKey("6"), "and back to even sizes");
+
+            // up to 10, and a slideshow of collages
+            SetPhotosAtOnce(10);
+            AreEqual(10, CollagePage.Count, "ten at once");
+            AreEqual(10, S.PhotosAtOnce, "remembered");
+            StartSlideshowHere();
+            Assert(!ViewerCollage.Children.OfType<Border>().Any(b => "handle".Equals(b.Tag)), "no grab bars while it plays");
+            SlideshowTick();
+            AreEqual(10, ViewerIndex, "a slideshow moves on ten at a time");
+            StopSlideshow();
+
+            // open one on its own
+            OpenTile(1);
+            AreEqual(1, PhotosAtOnce, "one at a time");
+            AreEqual(list[11], ViewerPhoto, "the photo you opened");
+            Assert(ViewerCollage.Visibility == Visibility.Collapsed, "no collage");
+            CloseViewer();
+
+            // a selection, together
+            OpenCollage(list.Take(3).ToList());
+            AreEqual(3, CollagePage.Count, "three you selected, together");
+            Assert(CollageLayout.Columns, "one big and two small");
+            CloseViewer();
+            S.PhotosAtOnce = 1;
+            S.CollageSizes.Clear();
             await Idle();
         });
 
