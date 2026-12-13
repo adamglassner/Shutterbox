@@ -23,6 +23,25 @@ class Settings extends ChangeNotifier {
   String groupBy = 'day';
   int slideshowSeconds = 4;
 
+  /// 'oldest', 'newest' or 'shuffle'.
+  String slideshowOrder = 'oldest';
+
+  /// Start again at the end (otherwise the slideshow stops on the last one).
+  bool slideshowLoop = true;
+
+  /// 'none' (photos only), 'clip' (the first [clipSeconds] seconds) or 'whole'.
+  String slideshowVideos = 'clip';
+  static const clipSeconds = 10;
+
+  /// What the last slideshow showed: 'these', 'all', 'favorites', 'album:id', 'folder:id' or 'person:id'.
+  String slideshowSource = 'these';
+
+  /// How many photos and videos the viewer and slideshows show at once (1 to 10): more than one is a collage.
+  int photosAtOnce = 1;
+
+  /// Your sizes for each collage (by how many it shows), as you dragged the borders.
+  Map<String, String> collageSizes = {};
+
   /// The phone's folders to show; null means all of them.
   List<String>? folders;
 
@@ -64,6 +83,12 @@ class Settings extends ChangeNotifier {
         'density': density,
         'groupBy': groupBy,
         'slideshowSeconds': slideshowSeconds,
+        'slideshowOrder': slideshowOrder,
+        'slideshowLoop': slideshowLoop,
+        'slideshowVideos': slideshowVideos,
+        'slideshowSource': slideshowSource,
+        'photosAtOnce': photosAtOnce,
+        'collageSizes': collageSizes,
         'folders': folders,
         'lockedFolder': lockedFolder,
         'lastUpdateCheck': lastUpdateCheck,
@@ -85,6 +110,12 @@ class Settings extends ChangeNotifier {
     density = '${j['density'] ?? density}';
     groupBy = '${j['groupBy'] ?? groupBy}';
     slideshowSeconds = (j['slideshowSeconds'] as num?)?.toInt() ?? slideshowSeconds;
+    slideshowOrder = const {'oldest', 'newest', 'shuffle'}.contains(j['slideshowOrder']) ? j['slideshowOrder'] as String : 'oldest';
+    slideshowLoop = j['slideshowLoop'] != false;
+    slideshowVideos = const {'none', 'clip', 'whole'}.contains(j['slideshowVideos']) ? j['slideshowVideos'] as String : 'clip';
+    slideshowSource = j['slideshowSource'] as String? ?? 'these';
+    photosAtOnce = ((j['photosAtOnce'] as num?)?.toInt() ?? 1).clamp(1, 10);
+    collageSizes = {for (final e in (j['collageSizes'] as Map? ?? const {}).entries) '${e.key}': '${e.value}'};
     folders = (j['folders'] as List?)?.map((e) => '$e').toList();
     lockedFolder = j['lockedFolder'] as String?;
     lastUpdateCheck = '${j['lastUpdateCheck'] ?? ''}';

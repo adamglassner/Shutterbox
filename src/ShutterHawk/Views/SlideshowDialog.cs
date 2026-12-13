@@ -129,11 +129,11 @@ public sealed class SlideshowDialog : Window
         UpdateCount();
     }
 
-    private string Key => Tag(_what) is string t && t.StartsWith("group:") ? Tag(_which) : Tag(_what);
+    private string SourceKey => Tag(_what) is string t && t.StartsWith("group:") ? Tag(_which) : Tag(_what);
 
     private void UpdateCount()
     {
-        var key = Key;
+        var key = SourceKey;
         if (key == null) { _count.Text = ""; return; }
         int n = _countFor(key);
         _count.Text = n == 0 ? "Nothing to show there." : n == 1 ? "1 photo or video" : $"{n:N0} photos and videos";
@@ -142,7 +142,7 @@ public sealed class SlideshowDialog : Window
     private void Save()
     {
         var S = SettingsService.Current;
-        ChosenSource = Key ?? "view";
+        ChosenSource = SourceKey ?? "view";
         S.SlideshowSource = ChosenSource;
         S.SlideshowOrder = Tag(_order);
         S.SlideshowSeconds = int.Parse(Tag(_seconds));

@@ -53,7 +53,11 @@ class AppState {
   }
 
   /// Locks everything and goes to Photos.
+  /// Goes up by one on every panic lock: the viewer and slideshows close when it does.
+  final panics = ValueNotifier<int>(0);
+
   void panicLock() {
+    panics.value++;
     vault.lock();
     showPhotos.value++;
   }

@@ -38,6 +38,13 @@ class Native {
     } catch (_) {}
   }
 
+  /// Keeps the screen on (while a slideshow plays).
+  static Future<void> keepScreenOn(bool on) async {
+    try {
+      await _channel.invokeMethod('keepOn', on);
+    } catch (_) {}
+  }
+
   /// What was shared to ShutterHawk since the last call.
   static Future<List<SharedFile>> takeShared() async {
     try {
