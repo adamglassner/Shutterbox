@@ -1125,7 +1125,6 @@ public partial class MainWindow
             Assert(SlideshowRunning && ViewerIndex == 0, "loops back to the start");
 
             // full screen: no title bar, covers the taskbar, and back to the window afterwards
-            var styleBefore = WindowStyle;
             Assert(IsFullScreen && WindowStyle == WindowStyle.None && WindowState == WindowState.Maximized, "a slideshow fills the screen");
             await Idle();
             Shot("28-slideshow-full-screen");
@@ -1137,7 +1136,7 @@ public partial class MainWindow
             StopSlideshow();
             Assert(IsFullScreen, "a slideshow leaves full screen alone if you were already in it");
             CloseViewer();
-            Assert(!IsFullScreen && WindowStyle == styleBefore, "closing the viewer leaves full screen");
+            Assert(!IsFullScreen && WindowStyle != WindowStyle.None, "closing the viewer leaves full screen");
             S.SlideshowFullScreen = false;
             StartSlideshow(some.Take(3).ToList());
             Assert(!IsFullScreen, "full screen can be turned off");
