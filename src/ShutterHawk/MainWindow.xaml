@@ -592,6 +592,7 @@
                         <Button x:Name="ViewerEditBtn" Style="{StaticResource ViewerButton}" Content="&#xE70F;" Click="ViewerEdit_Click" ToolTip="Edit in your photo editor"/>
                         <Button x:Name="ViewerShareBtn" Style="{StaticResource ViewerButton}" Content="&#xE72D;" Click="ViewerShare_Click" ToolTip="Share"/>
                         <Button x:Name="ViewerCollageBtn" Style="{StaticResource ViewerButton}" Content="&#xF0E2;" Click="ViewerCollage_Click" ToolTip="Make a collage with this photo (C)"/>
+                        <Button x:Name="ViewerFullBtn" Style="{StaticResource ViewerButton}" Content="&#xE740;" Click="ViewerFull_Click" ToolTip="Full screen (F11)"/>
                         <Button x:Name="ViewerPlayBtn" Style="{StaticResource ViewerButton}" Content="&#xE768;" Click="ViewerPlay_Click" ToolTip="Slideshow (Space)"/>
                         <Button x:Name="ViewerTrashBtn" Style="{StaticResource ViewerButton}" Content="&#xE74D;" Click="ViewerTrash_Click" ToolTip="Move to Trash (Delete)"/>
                     </StackPanel>

@@ -112,6 +112,45 @@ public partial class MainWindow
         StartSlideshowHere();
     }
 
+    // ------------------------------------------------------------------ full screen
+
+    private bool _fullScreen, _fullScreenForSlideshow;
+    private WindowState _windowedState;
+    private WindowStyle _windowedStyle;
+    private ResizeMode _windowedResize;
+
+    public bool IsFullScreen => _fullScreen;
+
+    /// <summary>Fills the whole screen with the viewer (no title bar or taskbar), or goes back to the window it was.</summary>
+    public void SetFullScreen(bool on)
+    {
+        _fullScreenForSlideshow = false;
+        if (on == _fullScreen) return;
+        _fullScreen = on;
+        if (on)
+        {
+            _windowedState = WindowState == WindowState.Minimized ? WindowState.Normal : WindowState;
+            _windowedStyle = WindowStyle;
+            _windowedResize = ResizeMode;
+            // a window that's already maximized has to come down first, or it keeps out of the taskbar's way
+            if (WindowState == WindowState.Maximized) WindowState = WindowState.Normal;
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            WindowState = WindowState.Maximized;
+        }
+        else
+        {
+            WindowStyle = _windowedStyle;
+            ResizeMode = _windowedResize;
+            WindowState = WindowState.Normal;
+            if (_windowedState == WindowState.Maximized) WindowState = WindowState.Maximized;
+        }
+        ViewerFullBtn.Content = on ? "\uE73F" : "\uE740";
+        ViewerFullBtn.ToolTip = on ? "Leave full screen (F11)" : "Full screen (F11)";
+    }
+
+    private void ViewerFull_Click(object sender, RoutedEventArgs e) => SetFullScreen(!_fullScreen);
+
     // ------------------------------------------------------------------ playing
 
     private void StartSlideshowHere()
@@ -119,6 +158,7 @@ public partial class MainWindow
         if (_viewList.Count == 0) return;
         _slideshow = true;
         _slidePaused = _holding = false;
+        if (S.SlideshowFullScreen && !_fullScreen) { SetFullScreen(true); _fullScreenForSlideshow = true; }
         ResetZoom();
         SetThreadExecutionState(EsContinuous | EsDisplayRequired | EsSystemRequired); // keep the screen on
         ViewerPlayBtn.Content = "";
@@ -138,6 +178,7 @@ public partial class MainWindow
         _slideTimer.Stop();
         _hideUiTimer.Stop();
         SetThreadExecutionState(EsContinuous); // the screen can sleep again
+        if (_fullScreenForSlideshow) SetFullScreen(false);
         ViewerPlayBtn.Content = "";
         ViewerPlayBtn.ToolTip = "Slideshow (Space)";
         ShowViewerChrome();

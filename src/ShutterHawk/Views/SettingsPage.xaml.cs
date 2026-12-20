@@ -68,6 +68,7 @@ public partial class SettingsPage : UserControl
             Pick(SlideOrderBox, S.SlideshowOrder);
             Pick(SlideVideosBox, S.SlideshowVideos);
             SlideLoopBox.IsChecked = S.SlideshowLoop;
+            SlideFullBox.IsChecked = S.SlideshowFullScreen;
             VersionText.Text = "ShutterHawk " + AppInfo.Version;
             RefreshLocked();
             BuildFolders();
@@ -305,6 +306,7 @@ public partial class SettingsPage : UserControl
         if (SlideOrderBox.SelectedItem is ComboBoxItem o) S.SlideshowOrder = (string)o.Tag;
         if (SlideVideosBox.SelectedItem is ComboBoxItem v) S.SlideshowVideos = (string)v.Tag;
         S.SlideshowLoop = SlideLoopBox.IsChecked == true;
+        S.SlideshowFullScreen = SlideFullBox.IsChecked == true;
         SettingsService.Save();
     }
 

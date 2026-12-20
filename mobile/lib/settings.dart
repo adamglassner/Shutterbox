@@ -28,6 +28,8 @@ class Settings extends ChangeNotifier {
 
   /// Start again at the end (otherwise the slideshow stops on the last one).
   bool slideshowLoop = true;
+  /// Hide the status and navigation bars while a slideshow plays.
+  bool slideshowFullScreen = true;
 
   /// 'none' (photos only), 'clip' (the first [clipSeconds] seconds) or 'whole'.
   String slideshowVideos = 'clip';
@@ -80,6 +82,7 @@ class Settings extends ChangeNotifier {
         'slideshowSeconds': slideshowSeconds,
         'slideshowOrder': slideshowOrder,
         'slideshowLoop': slideshowLoop,
+        'slideshowFullScreen': slideshowFullScreen,
         'slideshowVideos': slideshowVideos,
         'slideshowSource': slideshowSource,
         'folders': folders,
@@ -105,6 +108,7 @@ class Settings extends ChangeNotifier {
     slideshowSeconds = (j['slideshowSeconds'] as num?)?.toInt() ?? slideshowSeconds;
     slideshowOrder = const {'oldest', 'newest', 'shuffle'}.contains(j['slideshowOrder']) ? j['slideshowOrder'] as String : 'oldest';
     slideshowLoop = j['slideshowLoop'] != false;
+    slideshowFullScreen = j['slideshowFullScreen'] != false;
     slideshowVideos = const {'none', 'clip', 'whole'}.contains(j['slideshowVideos']) ? j['slideshowVideos'] as String : 'clip';
     slideshowSource = j['slideshowSource'] as String? ?? 'these';
     folders = (j['folders'] as List?)?.map((e) => '$e').toList();

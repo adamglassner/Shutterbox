@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+
+- **Slideshows fill the whole screen**: no title bar, no taskbar, just your photos. When the slideshow stops you're back in the window as it was. Turn it off with **Full screen** in the slideshow options or in Settings.
+- **F11** (or the new button at the top of the viewer) goes in and out of full screen any time you're looking at photos. **Esc** leaves full screen first, then closes the viewer.
+
 ## 0.9.0
 
 - **Collages are their own thing now**, under **Collages** in the sidebar. A collage is a page you arrange however you like: drag photos anywhere, resize them from their corners (or with the mouse wheel), turn them with the round handle, and put one on top of another. Click a photo to bring it to the front; its little toolbar changes it to another photo, moves it forward or back, straightens it, makes it fill the page or removes it. **Add photos**, **Tidy up** (an even grid again), the page's **Shape** (wide, standard, square, portrait, tall), **Background** colour and the gaps around photos. **Ctrl+Z** undoes and **Ctrl+Y** redoes. Everything is saved as you go, and **Save as picture** makes a PNG or JPEG.

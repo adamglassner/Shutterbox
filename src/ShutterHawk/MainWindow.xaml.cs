@@ -158,6 +158,7 @@ public partial class MainWindow : Window
     private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
         if (App.IsSelfTest) return;
+        SetFullScreen(false);
         S.WinMaximized = WindowState == WindowState.Maximized;
         var b = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
         if (!b.IsEmpty)

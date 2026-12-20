@@ -75,6 +75,8 @@ public sealed class AppSettings
     public string SlideshowOrder { get; set; } = "oldest";
     /// <summary>Start again at the end (otherwise the slideshow stops on the last photo).</summary>
     public bool SlideshowLoop { get; set; } = true;
+    /// <summary>Fill the whole screen while a slideshow plays (no title bar or taskbar).</summary>
+    public bool SlideshowFullScreen { get; set; } = true;
     /// <summary>"none" (photos only), "clip" (the first <see cref="ClipSeconds"/> seconds) or "whole".</summary>
     public string SlideshowVideos { get; set; } = "clip";
     /// <summary>What the last slideshow showed: "view", "selected", "all", "favorites", "album:id", "folder:path" or "person:id".</summary>

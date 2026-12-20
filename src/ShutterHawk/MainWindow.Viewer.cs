@@ -46,6 +46,7 @@ public partial class MainWindow
     {
         StopVideo();
         StopSlideshow();
+        SetFullScreen(false);
         _viewCts?.Cancel();
         ViewerLayer.Visibility = Visibility.Collapsed;
         ViewerImage.Source = null;
@@ -342,8 +343,9 @@ public partial class MainWindow
         switch (e.Key)
         {
             case Key.Escape:
-                if (_slideshow) StopSlideshow(); else CloseViewer();
+                if (_slideshow) StopSlideshow(); else if (_fullScreen) SetFullScreen(false); else CloseViewer();
                 break;
+            case Key.F11: SetFullScreen(!_fullScreen); break;
             case Key.C when Keyboard.Modifiers == ModifierKeys.None && !_slideshow: CollageFromViewer(); break;
             case Key.LeftShift or Key.RightShift when _slideshow: BeginHold(); break;
             case Key.I: ToggleViewerInfo(); break;

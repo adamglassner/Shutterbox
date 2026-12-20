@@ -20,6 +20,7 @@ public sealed class SlideshowDialog : Window
     private readonly ComboBox _seconds = Combo(("2", "2 seconds"), ("3", "3 seconds"), ("5", "5 seconds"), ("8", "8 seconds"), ("12", "12 seconds"), ("20", "20 seconds"), ("30", "30 seconds"), ("60", "1 minute"));
     private readonly ComboBox _videos = Combo(("none", "Leave them out"), ("clip", $"Play the first {AppSettings.ClipSeconds} seconds"), ("whole", "Play them all the way through"));
     private readonly CheckBox _loop = new() { Content = "Start again at the end", Margin = new Thickness(0, 14, 0, 0) };
+    private readonly CheckBox _full = new() { Content = "Full screen", Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBlock _count = new() { Margin = new Thickness(0, 6, 0, 0) };
     private readonly List<SlideshowSource> _sources;
     private readonly Func<string, int> _countFor;
@@ -80,12 +81,14 @@ public sealed class SlideshowDialog : Window
         }
         Select(_videos, S.SlideshowVideos);
         _loop.IsChecked = S.SlideshowLoop;
+        _full.IsChecked = S.SlideshowFullScreen;
         _videos.SelectionChanged += (_, _) => UpdateCount();
 
         panel.Children.Add(Row("Order", _order, 18));
         panel.Children.Add(Row("Each for", _seconds));
         panel.Children.Add(Row("Videos", _videos));
         panel.Children.Add(_loop);
+        panel.Children.Add(_full);
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 24, 0, 0) };
         buttons.Children.Add(new Button { Content = "Cancel", IsCancel = true, Margin = new Thickness(0, 0, 8, 0) });
@@ -145,6 +148,7 @@ public sealed class SlideshowDialog : Window
         S.SlideshowSeconds = int.Parse(Tag(_seconds));
         S.SlideshowVideos = Tag(_videos);
         S.SlideshowLoop = _loop.IsChecked == true;
+        S.SlideshowFullScreen = _full.IsChecked == true;
         SettingsService.Save();
         DialogResult = true;
     }

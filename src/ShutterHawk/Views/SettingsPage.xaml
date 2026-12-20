@@ -173,8 +173,9 @@
                         </ComboBox>
                     </Grid>
                     <CheckBox x:Name="SlideLoopBox" Content="Start again at the end" Margin="0,12,0,0" Click="SlideOptions_Changed"/>
+                    <CheckBox x:Name="SlideFullBox" Content="Full screen (hide the title bar and taskbar)" Margin="0,8,0,0" Click="SlideOptions_Changed"/>
                     <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0" TextWrapping="Wrap"
-                               Text="While a slideshow plays: Space pauses, hold Shift to stay on one, + and − change the speed."/>
+                               Text="While a slideshow plays: Space pauses, hold Shift to stay on one, + and − change the speed, F11 goes in and out of full screen."/>
                 </StackPanel>
             </Border>
 

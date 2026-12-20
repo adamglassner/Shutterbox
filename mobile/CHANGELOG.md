@@ -1,5 +1,9 @@
 # ShutterHawk for Android
 
+## 0.9.1
+
+- Slideshows already hide the status and navigation bars. There's now a **Full screen** switch in the slideshow options and in Settings if you'd rather keep them.
+
 ## 0.9.0
 
 - **Collages are their own thing now** (Albums → **Collages**). Arrange photos however you like on a page: drag one to move it, pinch to resize and turn it (or use its corners and round handle), and tap one to bring it to the front. The bar at the bottom changes it to another photo, sends it back, straightens it, makes it fill the page or removes it. Add photos, **Tidy up**, choose the page's shape, background and gaps, undo and redo. Saved as you go; **Save as picture** puts it in Pictures/ShutterHawk.

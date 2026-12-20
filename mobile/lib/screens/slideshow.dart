@@ -64,9 +64,9 @@ class _SlideshowScreenState extends State<SlideshowScreen> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    Native.keepScreenOn(true);
     _app = AppScope.read(context);
+    if (_app!.settings.slideshowFullScreen) SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    Native.keepScreenOn(true);
     _app!.panics.addListener(_panic);
     WidgetsBinding.instance.addPostFrameCallback((_) => _schedule());
   }
@@ -549,6 +549,7 @@ class _SlideshowOptionsScreenState extends State<SlideshowOptionsScreen> {
             ),
           ),
           SwitchListTile(title: const Text('Start again at the end'), value: s.slideshowLoop, onChanged: (v) => s.update((x) => x.slideshowLoop = v)),
+          SwitchListTile(title: const Text('Full screen'), subtitle: const Text('Hide the status and navigation bars'), value: s.slideshowFullScreen, onChanged: (v) => s.update((x) => x.slideshowFullScreen = v)),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text('While it plays: tap for controls, swipe to step, press and hold to stay on one, − and + change the speed. The screen stays on.', style: TextStyle(color: p.text3, height: 1.35)),

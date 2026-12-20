@@ -31,7 +31,7 @@ Neither needs .NET installed.
 | **Albums** | A photo can be in any number of albums. Drag photos onto an album in the sidebar, or use **Add to album**. Pick any photo as the cover. |
 | **Trash** | Deleted photos wait in Trash. Emptying it moves the files to the Windows Recycle Bin. |
 | **Viewer** | Full window, zoom (mouse wheel or double-click) and pan, next/previous, rotate, favorite, edit in your photo editor, copy, open with. |
-| **Slideshow** | Choose what to show (what's on screen, a selection, everything, Favorites, an album, a folder or a person), the order (oldest, newest, shuffle), speed, looping and videos. While it plays: Space pauses, hold Shift to stay on one, + and − change the speed. The screen stays awake. |
+| **Slideshow** | Choose what to show (what's on screen, a selection, everything, Favorites, an album, a folder or a person), the order (oldest, newest, shuffle), speed, looping and videos. While it plays: Space pauses, hold Shift to stay on one, + and − change the speed. The screen stays awake, and it fills the whole screen (F11 toggles). |
 | **Collages** | Arrange photos however you like on a page: drag them anywhere, resize them from the corners, turn them, layer them, change or remove any of them, tidy up into a grid, pick the page's shape and colour, undo, and save as a picture. Saved as you go. |
 | **Import** | From a camera card, phone or folder. Copies into date folders (`2026\2026-10-14`), skips photos you already have and can clear the card afterwards. Or drop files and folders on the window. |
 | **Videos** | Videos in your folders get their own **Videos** section, apart from your photos. Tiles show the length; the viewer plays them (play/pause, seek, mute). |
@@ -106,6 +106,7 @@ JPEG, PNG, GIF, BMP, TIFF, WebP, JPEG XR and ICO work out of the box. HEIC/HEIF 
 | Ctrl+I | Import |
 | Ctrl+R | Rescan folders |
 | F5 | Slideshow (choose what and how) |
+| F11 | Full screen in the viewer or a slideshow |
 | Space / M | Play or pause / mute (in the viewer, for videos) |
 | I | Show or hide the details panel |
 

@@ -141,6 +141,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           SwitchListTile(title: const Text('Start again at the end'), value: s.slideshowLoop, onChanged: (v) => s.update((x) => x.slideshowLoop = v)),
+          SwitchListTile(title: const Text('Full screen'), subtitle: const Text('Hide the status and navigation bars'), value: s.slideshowFullScreen, onChanged: (v) => s.update((x) => x.slideshowFullScreen = v)),
           const SectionTitle('Library'),
           ListTile(
             leading: const Icon(Icons.folder_outlined),
